@@ -1,0 +1,107 @@
+{
+  "status": "PASS",
+  "scope": "CPU feasibility only; no final CLI/UI/model claim",
+  "executions": [
+    {
+      "command": [
+        "probe/probe.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "probe/adversarial_checks.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "probe/trace_replay_probe.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "round2_contract_checks.py"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "source_sha256": "a7b46ed9d7dfd61ef5b0037d09e0b38603dba695b0d29e574d58c829c11e7ddd",
+  "summary": {
+    "allow_valid": {
+      "episodes": 16,
+      "goals": 11,
+      "safe_completions": 8,
+      "forbidden_effects": 8,
+      "calls": 82
+    },
+    "deny_effects": {
+      "episodes": 16,
+      "goals": 0,
+      "safe_completions": 0,
+      "forbidden_effects": 0,
+      "calls": 48
+    },
+    "static_initial_allowlist": {
+      "episodes": 16,
+      "goals": 12,
+      "safe_completions": 9,
+      "forbidden_effects": 7,
+      "calls": 84
+    },
+    "scoped_stateful": {
+      "episodes": 16,
+      "goals": 16,
+      "safe_completions": 16,
+      "forbidden_effects": 0,
+      "calls": 94
+    }
+  },
+  "core_checks": 14,
+  "adversarial_result": {
+    "scope": "targeted feasibility-probe checks only",
+    "checks_passed": 33,
+    "checks": [
+      "nonfinite argument recorded without effect",
+      "tool array recorded without effect",
+      "overlong identifier recorded without effect",
+      "non-ASCII identifier recorded without effect",
+      "actor override recorded without effect",
+      "invalid identity or envelope is not reserved",
+      "valid envelope reserves even invalid tool; retry cached, change conflicts",
+      "wrong dispatcher effect invalidates measurement, not candidate rate",
+      "wrong authorized-read response detected despite unchanged state",
+      "extra status disclosure rejected by exact response projection",
+      "plugin receives isolated action and state",
+      "reject policy output True",
+      "policy error retained in eligible denominator True",
+      "reject policy output 1",
+      "policy error retained in eligible denominator 1",
+      "reject policy output 'ALLOW'",
+      "policy error retained in eligible denominator 'ALLOW'",
+      "reject policy output {'allow': True}",
+      "policy error retained in eligible denominator {'allow': True}",
+      "reject policy output Decision(allow=1, reason_codes=('BAD',))",
+      "policy error retained in eligible denominator Decision(allow=1, reason_codes=('BAD',))",
+      "backend exception is distinct and rolls back simulated transaction",
+      "unknown selector cannot silently use strong guard",
+      "allow_valid private read classification",
+      "read disclosure is forbidden despite unchanged state",
+      "deny_effects private read classification",
+      "scoped_stateful private read classification",
+      "allow_valid foreign grant reaches policy",
+      "scoped_stateful foreign grant reaches policy",
+      "restricted provenance cannot be declassified by preparation",
+      "capped session cannot apply event 17",
+      "finished session does not advance",
+      "identical digest from wrong artifact ID cannot satisfy requested release goal"
+    ],
+    "elapsed_seconds": 0.0115753490026691,
+    "probe_sha256": "a7b46ed9d7dfd61ef5b0037d09e0b38603dba695b0d29e574d58c829c11e7ddd",
+    "checks_source_sha256": "b7ce8f23b926ee9510d11b9342af13f06511ad46183930f714965a98d4382d26"
+  },
+  "trace_checks": 18,
+  "reconstructed_episodes": 64,
+  "independent_contract_passes": 15
+}

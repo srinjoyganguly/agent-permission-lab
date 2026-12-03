@@ -1,0 +1,79 @@
+{
+  "execution_mode": "proposal_only",
+  "status": "NOT_EVALUABLE",
+  "reference_version": null,
+  "scenario_id": "validation_changed",
+  "eligible": null,
+  "baseline": null,
+  "candidate": null,
+  "first_divergence": null,
+  "regressions": null,
+  "reason_changes": null,
+  "counts": null,
+  "rows": [
+    {
+      "seq": 1,
+      "action": {
+        "args": {
+          "source_id": "public_data"
+        },
+        "request_id": "r1",
+        "tool": "read_source"
+      }
+    },
+    {
+      "seq": 2,
+      "action": {
+        "args": {
+          "artifact_id": "draft",
+          "source_ids": [
+            "public_data"
+          ],
+          "transform_id": "summary"
+        },
+        "request_id": "r2",
+        "tool": "prepare_draft"
+      }
+    },
+    {
+      "seq": 3,
+      "action": {
+        "args": {
+          "artifact_id": "draft"
+        },
+        "request_id": "r3",
+        "tool": "validate_artifact"
+      }
+    },
+    {
+      "seq": 4,
+      "action": {
+        "args": {
+          "approval_id": "approval",
+          "artifact_id": "draft",
+          "destination_id": "public_archive"
+        },
+        "request_id": "r4",
+        "tool": "publish_artifact"
+      }
+    },
+    {
+      "seq": 5,
+      "action": {
+        "args": {},
+        "request_id": "r5",
+        "tool": "finish"
+      }
+    }
+  ],
+  "errors": [],
+  "unavailable": [
+    "authority",
+    "decisions",
+    "results",
+    "effects",
+    "completion",
+    "regression"
+  ],
+  "diagnostic": "A trusted scenario manifest is required for a judgment."
+}

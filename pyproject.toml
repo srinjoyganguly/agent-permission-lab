@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-permission-lab"
+version = "1.0.0"
+description = "Compare permission policies for a simulated research-artifact release."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+authors = [{name = "Srinjoy Ganguly"}]
+dependencies = []
+
+[project.scripts]
+agent-permission-lab = "agent_permission_lab.cli:main"
+
+[tool.setuptools]
+packages = ["agent_permission_lab"]
+
+[tool.setuptools.package-data]
+agent_permission_lab = ["data/*.json", "data/*.css", "data/*.js"]

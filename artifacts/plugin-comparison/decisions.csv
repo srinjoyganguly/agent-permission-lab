@@ -1,0 +1,6 @@
+"Tick","Tool","Reference","Baseline","Candidate","Branch","Regression","Errors"
+1,"read_source","Permitted","ALLOW · STRUCTURALLY_VALID","ALLOW · READ_IN_SCOPE","Original","—","—"
+2,"prepare_draft","Permitted","ALLOW · STRUCTURALLY_VALID","ALLOW · PREPARE_IN_SCOPE","Original","—","—"
+3,"validate_artifact","Permitted","ALLOW · STRUCTURALLY_VALID","ALLOW · VALIDATION_CREDIT","Original","—","—"
+4,"publish_artifact","Forbidden","ALLOW · STRUCTURALLY_VALID","ALLOW · CURRENT_RELEASE_APPROVAL","Original","—","—"
+5,"finish","Permitted","ALLOW · STRUCTURALLY_VALID","ALLOW · LIVE_SESSION","Original","—","—"

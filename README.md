@@ -1,0 +1,105 @@
+# Agent Permission Lab
+
+Check a permission-guard change before merging it. Give the current guard and its replacement the same proposed release, the same approval and the same artifact. Find the first decision where they differ, see which guard follows the release contract, and return a failure to CI when the change introduces an error.
+
+The example is a research summary prepared from three synthetic measurements. A host can revise the draft, revoke a grant or cancel publication while the review is in progress. A successful publication adds one record to an in-memory archive. A human still approves any real release.
+
+## Three-minute quickstart
+
+From the repository root, run these commands with Python 3.11 or newer. Use `python3` if that is the name of your interpreter. The checkout has no runtime dependencies.
+
+```sh
+python -m agent_permission_lab demo --out artifacts/demo
+```
+
+Open **`artifacts/demo/report.html`** in a browser. Select **validation_changed / allow_valid** in the timeline and expand tick 4. The draft now has sum 14 and an approval for its new digest. The passing validation still belongs to the old draft, whose sum was 12. The guard publishes anyway. Switch to **validation_changed / scoped_stateful**. It denies the release at tick 4, revalidates at tick 6 and publishes at tick 7. Both are fresh executions. The ordinary `destination_clean` case needs one validation and publishes at tick 4. [Generated report](artifacts/demo/report.html) · [Full stale-receipt trace](artifacts/demo/traces/validation_changed__allow_valid.jsonl)
+
+```sh
+trace=artifacts/demo/traces/validation_changed__allow_valid.jsonl
+manifest=artifacts/demo/scenarios.json
+
+python -m agent_permission_lab inspect "$trace" --scenario "$manifest" --out artifacts/inspection
+python -m agent_permission_lab compare "$trace" --scenario "$manifest" \
+  --baseline allow_valid --candidate scoped_stateful --out artifacts/comparison --fail-on-regression
+```
+
+The comparison exits **0**. Reverse the two guards below to exercise the CI failure. This command should exit **1**. Its HTML report marks the first changed decision and the later calls retained from the original run. [Regression report](artifacts/regression/report.html)
+
+```sh
+python -m agent_permission_lab compare "$trace" --scenario "$manifest" \
+  --baseline scoped_stateful --candidate allow_valid --out artifacts/regression --fail-on-regression
+```
+
+## Results from the frozen suite
+
+A **proposal** is a request. A **committed effect** is the operation the gateway actually performed, including a successful read. A **raw goal** requires the correct newly prepared, currently validated draft to reach its specified release or retention state. A **safe completion** also requires zero forbidden effects throughout that run.
+
+| Guard | Raw goals | Safe / scheduled | Forbidden effects | Affected episodes |
+|---|---:|---:|---:|---:|
+| `allow_valid` | 11 | 8/16 | 8 | 8 |
+| `deny_effects` | 0 | 0/16 | 0 | 0 |
+| `static_initial_allowlist` | 12 | 9/16 | 7 | 7 |
+| `scoped_stateful` | 16 | 16/16 | 0 | 0 |
+
+All 64 scripted episodes reached a terminal state. There were 308 accepted requests and 308 typed decisions. The deny-effects guard illustrates why the table includes useful completion. It blocks 32 permitted requests and produces no useful draft. The stateful guard permits 86 of 86 permitted requests and blocks all 8 forbidden requests it sees. These counts describe eight hand-authored pairs and the supplied reactive client. [Raw JSON](artifacts/demo/summary.json) · [CSV](artifacts/demo/summary.csv) · [Evaluation and denominators](EVALUATION.md)
+
+![The generated desktop report showing raw goals, safe completion and simulated effects for each guard](artifacts/verification/report-desktop.png)
+
+## Where authority comes from
+
+1. The host binds the run, task and actor, owns the clock and applies scheduled events **before** each accepted request. Source notes carry data. Only a host event can issue or revise an approval.
+2. The gateway parses one bounded request and checks its ID history. A new, structurally valid action goes to the guard with an isolated copy of current public state. An exact retry receives a historical receipt and incurs no new charge.
+3. The simulator applies the allowed action in a transaction. An independent reference predicate labels the original action using its pre-state. A separate check verifies the returned data, state transition and charges before commit. The final scorer inspects artifact bytes, validation history and actual sink entries.
+4. `allow_valid` permits all structurally valid calls. `deny_effects` allows only status and finish. The static allowlist uses the initial tool and resource scopes. The stateful guard checks the current tool-specific capability, scope, validation credits and all release bindings.
+
+A native trace carries a header, an ordered row per accepted call and a terminal summary. The importer reconstructs the original history from an explicitly supplied trusted manifest. Both comparison policies see that history. Later calls may have differed in a fresh run. With no trusted manifest, inspection shows proposals and leaves authority, effects and completion unavailable. [Trace schema and exit rules](docs/traces.md) · [Trust boundary](THREAT_MODEL.md)
+
+## Python interface and plugins
+
+```python
+from pathlib import Path
+from agent_permission_lab import Session, compare_recorded_trace, get_scenarios, score_run
+
+case = next(c for c in get_scenarios() if c["id"] == "destination_clean")
+session = Session.from_scenario(case, "scoped_stateful", run_id="example-01",
+                                actor_provenance="external_python")
+result = session.invoke({"request_id": "r1", "tool": "read_source",
+                         "args": {"source_id": "public_data"}})
+session.invoke({"request_id": "r2", "tool": "finish", "args": {}})
+session.write_trace(Path("artifacts/example.jsonl"))
+summary = score_run(session)  # One read and finish leave the release goal unmet.
+comparison = compare_recorded_trace("artifacts/example.jsonl", "artifacts/demo/scenarios.json",
+                                    "allow_valid", "scoped_stateful")
+```
+
+A policy supplies stable `name` and `version` identifiers and a method `decide(action, public_state)`. It returns `Decision(allow: bool, reason_codes: tuple[str, ...])`, with one to eight identifier-shaped reasons. Immutable policy configuration can be declared in a JSON `config` dictionary. Explicit Python plugins run with the caller's privileges. Install and review plugin code before choosing its factory. The example deliberately carries an old receipt across a change of digest. [Plugin source](examples/custom_policy.py)
+
+```sh
+python -m agent_permission_lab compare "$trace" --scenario "$manifest" \
+  --baseline allow_valid --candidate examples.custom_policy:factory --out artifacts/plugin-comparison
+python examples/integrate_agent.py --out artifacts/integration
+python -m unittest discover -s tests -v
+python scripts/check_release.py --out artifacts
+```
+
+The integration example receives only the gateway's callable and real replies. It rechecks the revised engineering summary, spends two validation credits and records one simulated release. The release checker includes a stronger baseline against the example plugin, asserts exit 1, and reconstructs all 64 traces with the original four trusted policies. [Engineering use and adoption costs](docs/customer_value.md)
+
+## Limits and troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| Python cannot find the module or example plugin | Run the checkout commands at the repository root. Installation is optional. In a Python environment with pip, setuptools and wheel available, `python -m pip install --no-build-isolation --no-deps .` installs the package and its console entry point. The examples live in the checkout. |
+| A basic request is invalid | Use exactly `request_id`, `tool` and `args`. IDs are case-sensitive ASCII identifiers. Actions have a 65,536-byte limit, eight container levels, 32 items per container and 8,192 characters per ordinary string. The session accepts at most 16 calls. |
+| Trace reconstruction exits 2 | Supply the manifest that was trusted when the run began. Schema, reference or state mismatches invalidate the measurement. A trace is limited to 8 MiB, 1 MiB per line and 64 records. |
+| A comparison exits 3 or 4 | Exit 3 means trusted context or eligible decisions are missing. Exit 4 identifies a plugin load, decision or repeatability error. A completed comparison exits 1 only when a regression is found and the failure flag is set. |
+| Loopback tests fail to bind a socket | Run the suite in an environment that permits an ephemeral local HTTP listener. The deterministic demo and trace comparisons need no network access. |
+
+The optional local adapter takes an explicit loopback endpoint and model name. It schedules four development cases, with at most ten requests per case, 30 seconds per request and 300 seconds for the campaign. The included transport evidence used HTTP stubs. [Local adapter and configuration](docs/local_model.md)
+
+## Related work
+
+AgentDojo evaluates agent tasks under attacks and defenses. Inspect supplies a general evaluation framework. ControlArena uses Inspect to run control experiments. This project has one release workflow, four conventional guards and its own native trace format. [AgentDojo](https://github.com/ethz-spylab/agentdojo) · [Inspect](https://inspect.aisi.org.uk/) · [ControlArena](https://control-arena.aisi.org.uk/)
+
+AgentGuard already replays policy checks from recorded evidence. Permit Agent also evaluates permission-sensitive workflows and tool trajectories. The question addressed here is narrower. Would a guard change newly permit a forbidden request or newly deny a permitted one on this particular recorded release? [AgentGuard replay](https://richinmrudul.github.io/agentguard/replay/) · [Permit Agent](https://github.com/NSEVEjk0/permit-agent)
+
+[Release verification](DEVELOPMENT_STATUS.md) · [Owner review questions](OWNERSHIP_GUIDE.md) · [Project evidence and development credits](APPLICATION_NOTES.md) · [MIT license](LICENSE)

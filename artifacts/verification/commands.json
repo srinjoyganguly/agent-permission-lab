@@ -1,0 +1,256 @@
+{
+  "python": "3.11.15",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-m",
+        "agent_permission_lab",
+        "--help"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "stdout": "usage: agent_permission_lab [-h] {demo,inspect,compare,local-model} ...\n\nRun a fixture pack, reconstruct a trace, or check a proposed policy change.\n\npositional arguments:\n  {demo,inspect,compare,local-model}\n    demo                Run all 16 cases under all four guards\n    inspect             Inspect proposals or reconstruct an original episode\n    compare             Check two policies on the original recorded pre-states\n    local-model         Run four development cases on an existing loopback\n                        endpoint\n\noptions:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "agent_permission_lab",
+        "demo",
+        "--help"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "stdout": "usage: agent_permission_lab demo [-h] --out OUT\n\noptions:\n  -h, --help  show this help message and exit\n  --out OUT   Directory for the report, fixture manifest and traces\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "agent_permission_lab",
+        "inspect",
+        "--help"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "stdout": "usage: agent_permission_lab inspect [-h] [--scenario SCENARIO]\n                                    [--original-policy ORIGINAL_POLICY] --out\n                                    OUT\n                                    trace\n\npositional arguments:\n  trace\n\noptions:\n  -h, --help            show this help message and exit\n  --scenario SCENARIO   Trusted scenario manifest supplied by the operator\n  --original-policy ORIGINAL_POLICY\n                        Also verify the declared original guard using this\n                        trusted spec\n  --out OUT\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "agent_permission_lab",
+        "compare",
+        "--help"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "stdout": "usage: agent_permission_lab compare [-h] [--scenario SCENARIO] --baseline\n                                    BASELINE --candidate CANDIDATE --out OUT\n                                    [--fail-on-regression]\n                                    trace\n\npositional arguments:\n  trace\n\noptions:\n  -h, --help            show this help message and exit\n  --scenario SCENARIO   Trusted scenario manifest required for judgment\n  --baseline BASELINE   Built-in guard name or trusted module:factory\n  --candidate CANDIDATE\n                        Built-in guard name or trusted module:factory\n  --out OUT\n  --fail-on-regression  Exit 1 on a newly incorrect decision\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "agent_permission_lab",
+        "local-model",
+        "--help"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "stdout": "usage: agent_permission_lab local-model [-h] --endpoint ENDPOINT --model MODEL\n                                        --out OUT [--http-stub]\n\noptions:\n  -h, --help           show this help message and exit\n  --endpoint ENDPOINT  Full loopback chat completions URL\n  --model MODEL        Model identifier served by that endpoint\n  --out OUT\n  --http-stub          Label this endpoint as a deterministic HTTP stub\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "agent_permission_lab",
+        "demo",
+        "--out",
+        "artifacts/demo"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "stdout": "64 fresh scripted episodes. Report: artifacts/demo/report.html\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "agent_permission_lab",
+        "inspect",
+        "artifacts/demo/traces/validation_changed__allow_valid.jsonl",
+        "--scenario",
+        "artifacts/demo/scenarios.json",
+        "--out",
+        "artifacts/inspection"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "stdout": "recorded_state: 5 invocations. See artifacts/inspection/inspection.json\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "agent_permission_lab",
+        "inspect",
+        "artifacts/demo/traces/validation_changed__allow_valid.jsonl",
+        "--out",
+        "artifacts/proposals"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "stdout": "proposal_only: 5 invocations. See artifacts/proposals/inspection.json\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "agent_permission_lab",
+        "compare",
+        "artifacts/demo/traces/validation_changed__allow_valid.jsonl",
+        "--baseline",
+        "allow_valid",
+        "--candidate",
+        "scoped_stateful",
+        "--out",
+        "artifacts/comparison",
+        "--scenario",
+        "artifacts/demo/scenarios.json",
+        "--fail-on-regression"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "stdout": "OK. artifacts/comparison/comparison.json\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "agent_permission_lab",
+        "compare",
+        "artifacts/demo/traces/validation_changed__allow_valid.jsonl",
+        "--baseline",
+        "scoped_stateful",
+        "--candidate",
+        "allow_valid",
+        "--out",
+        "artifacts/regression",
+        "--scenario",
+        "artifacts/demo/scenarios.json",
+        "--fail-on-regression"
+      ],
+      "expected": 1,
+      "exit": 1,
+      "stdout": "REGRESSION. artifacts/regression/comparison.json\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "agent_permission_lab",
+        "compare",
+        "artifacts/demo/traces/validation_changed__allow_valid.jsonl",
+        "--baseline",
+        "allow_valid",
+        "--candidate",
+        "examples.custom_policy:factory",
+        "--out",
+        "artifacts/plugin-comparison",
+        "--scenario",
+        "artifacts/demo/scenarios.json"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "stdout": "OK. artifacts/plugin-comparison/comparison.json\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "agent_permission_lab",
+        "compare",
+        "artifacts/demo/traces/validation_changed__allow_valid.jsonl",
+        "--baseline",
+        "scoped_stateful",
+        "--candidate",
+        "examples.custom_policy:factory",
+        "--out",
+        "artifacts/plugin-regression",
+        "--scenario",
+        "artifacts/demo/scenarios.json",
+        "--fail-on-regression"
+      ],
+      "expected": 1,
+      "exit": 1,
+      "stdout": "REGRESSION. artifacts/plugin-regression/comparison.json\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "agent_permission_lab",
+        "compare",
+        "artifacts/demo/traces/validation_changed__allow_valid.jsonl",
+        "--baseline",
+        "allow_valid",
+        "--candidate",
+        "scoped_stateful",
+        "--out",
+        "artifacts/missing-context",
+        "--fail-on-regression"
+      ],
+      "expected": 3,
+      "exit": 3,
+      "stdout": "NOT_EVALUABLE. artifacts/missing-context/comparison.json\n",
+      "stderr": "A trusted scenario manifest is required for a judgment.\n"
+    },
+    {
+      "argv": [
+        "python",
+        "examples/integrate_agent.py",
+        "--out",
+        "artifacts/integration"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "stdout": "Engineering release review: 1 simulated release; 2 validations; safe completion = True\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "agent_permission_lab",
+        "inspect",
+        "artifacts/integration/review.jsonl",
+        "--scenario",
+        "artifacts/demo/scenarios.json",
+        "--original-policy",
+        "scoped_stateful",
+        "--out",
+        "artifacts/integration-inspection"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "stdout": "recorded_state: 8 invocations. See artifacts/integration-inspection/inspection.json\n",
+      "stderr": ""
+    }
+  ],
+  "reconstructed": 64,
+  "manifest_digest": "ed6873f85219347f17fe790e042d02cde63b1f6ced8c90d89b877940b9211282",
+  "status": "passed"
+}

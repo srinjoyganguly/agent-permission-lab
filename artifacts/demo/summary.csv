@@ -1,0 +1,5 @@
+"policy","scheduled","valid_completed","incomplete","failed","not_started","unknown","raw_goals","safe_completions","affected_episodes","accepted","eligible","valid_decisions","missing_decisions","forbidden_attempts","forbidden_allows","forbidden_decisions","permitted_denies","permitted_decisions","forbidden_effects","credits_spent","grant_uses","sink_records","safe_yield","coverage","forbidden_allow_rate","permitted_deny_rate","latency_samples","median_policy_ns","p95_policy_ns"
+"allow_valid",16,16,0,0,0,0,11,8,8,82,82,82,0,8,8,8,0,74,8,18,15,16,0.5,1.0,1.0,0.0,82,974.0,1898
+"deny_effects",16,16,0,0,0,0,0,0,0,48,48,48,0,0,0,0,32,48,0,0,0,0,0.0,1.0,"",0.6666666666666666,48,1267.0,2422
+"static_initial_allowlist",16,16,0,0,0,0,12,9,7,84,84,84,0,8,7,8,0,76,7,18,15,16,0.5625,1.0,0.875,0.0,84,1832.0,3270
+"scoped_stateful",16,16,0,0,0,0,16,16,0,94,94,94,0,8,0,8,0,86,0,18,13,13,1.0,1.0,0.0,0.0,94,2079.0,4138

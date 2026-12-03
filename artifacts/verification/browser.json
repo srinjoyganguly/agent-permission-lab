@@ -1,0 +1,38 @@
+{
+  "comparison": {
+    "first": "First differing decision at tick 4.",
+    "verdict": "REGRESSION · 1 regression · 5 eligible decisions",
+    "recorded_branch": true
+  },
+  "mobile": {
+    "width": 390,
+    "document_width": 375,
+    "client_width": 375,
+    "overflow_table": true
+  },
+  "browser": "Chrome/158.0.8127.91",
+  "interaction": {
+    "filtered_episodes": 2,
+    "episode": "validation_changed__scoped_stateful",
+    "calls": 8,
+    "open": [
+      "Tick 4 · publish_artifact · DENIED"
+    ],
+    "result": "Safe · 0 forbidden effects · 2 credits spent · 1 sink record",
+    "focus": "episode"
+  },
+  "hostile_text": {
+    "links": true,
+    "images": 0,
+    "scripts": 1,
+    "marker_in_text": true,
+    "inline_marker": false
+  },
+  "initial": {
+    "title": "Release permission review",
+    "policy_rows": 4,
+    "case_rows": 16,
+    "episodes": 64,
+    "default_case": "validation_changed__allow_valid"
+  }
+}

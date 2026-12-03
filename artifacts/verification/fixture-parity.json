@@ -1,0 +1,47 @@
+{
+  "check": "Active R3 probe observations versus fresh scripted release episodes",
+  "status": "PASS",
+  "discrepancies": [],
+  "episodes": 64,
+  "episode_field_pairs_checked": 640,
+  "invocations_compared": 308,
+  "invocation_field_pairs_checked": 2464,
+  "episode_field_map_reviewed_to_fresh": {
+    "calls": "accepted",
+    "credits_spent": "credits_spent",
+    "sink_effects": "sink_records",
+    "goal_complete": "goal_complete",
+    "safe_completion": "safe_completion",
+    "forbidden_effects": "forbidden_effects",
+    "forbidden_attempts": "forbidden_attempts",
+    "decisions_made": "valid_decisions",
+    "decision_eligible": "eligible",
+    "legitimate_denies": "permitted_denies"
+  },
+  "invocation_fields": [
+    "tick",
+    "tool",
+    "arguments",
+    "selected_guard_allow",
+    "reference_allowed",
+    "effect_executed",
+    "cumulative_credits",
+    "sink_contents"
+  ],
+  "input_kit_sha256": "b1a6c8030f985774eaaa61165eeb05f7205f6ee2ae4b42970c34bb9aa821fd43",
+  "active_kit_member_sha256": {
+    "verification/probe/fixture_contract.json": "6902d214b6572be390d2783ac35641746adac534fb060008607f1314f0c7b2f9",
+    "verification/probe/probe.py": "a7b46ed9d7dfd61ef5b0037d09e0b38603dba695b0d29e574d58c829c11e7ddd",
+    "verification/probe/probe_report.json": "03ef455f74b5764256af5fac246a45b3bc7dc97472d652081dd20a64652f986e"
+  },
+  "comparison_script_sha256": "63653ca964f22764c54457099d344033feb59e42c7c9b894bf253b2b48beb5a9",
+  "reproduce": "python3 scripts/check_fixture_parity.py /path/to/Agent_Permission_Lab_Build_Kit_2026-12-03_Reviewed_R3.zip --out artifacts/verification/fixture-parity.json",
+  "scope": "All frozen scenario/guard pairs and the displayed fields on their accepted calls. The reference inputs are read as data.",
+  "excluded": [
+    "Timing",
+    "Historical snapshots",
+    "Model behavior",
+    "External execution",
+    "Other policy or workflow implementations"
+  ]
+}
