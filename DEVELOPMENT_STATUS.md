@@ -37,6 +37,8 @@ The clean-clone audit ran against commit `41da73f45e3f3bc14d6307c6ad6467063b6c93
 
 The audit cloned a separate Git object database, checked the initial worktree, ran both test suites, executed every shell and Python example in the README, and installed the package with networking disabled. From a directory outside the clone, the installed console command generated a second set of 64 traces. Every deterministic summary field matched the checked-in demo. The follow-up commit contains the verification record and screenshot. Hosted checks are attached to the revision they tested. [Clean-checkout records](artifacts/verification/fresh-checkout.json) · [GitHub workflow runs](https://github.com/srinjoyganguly/agent-permission-lab/actions/workflows/cpu.yml)
 
+GitHub Actions completed both Python jobs successfully on the published verification commit `7262a4d6caa114c4b72654f835e8aeda71a0ee3f`. Each job ran the unit suite and the CLI release checker on Ubuntu. The full hosted logs are attached to [CPU release checks, run 1](https://github.com/srinjoyganguly/agent-permission-lab/actions/runs/47219051366).
+
 ## Owner handoff
 
 Check the stale receipt against both digest fields, rerun the negative regression and review the limits before using the evidence in a portfolio. A separate experiment would need an explicitly configured loopback model server. No production release, customer deployment, GPU benchmark or live-model behavior was assessed. [Ten review questions](OWNERSHIP_GUIDE.md) · [Evaluation scope](EVALUATION.md)
