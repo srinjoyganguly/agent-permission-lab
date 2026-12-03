@@ -65,6 +65,6 @@ test_schema_rejects_inconsistent_results_even_without_authority (test_traces.Tra
 test_sequence_types_and_post_terminal_records (test_traces.TraceTests.test_sequence_types_and_post_terminal_records) ... ok
 
 ----------------------------------------------------------------------
-Ran 65 tests in 6.686s
+Ran 65 tests in 6.535s
 
 OK

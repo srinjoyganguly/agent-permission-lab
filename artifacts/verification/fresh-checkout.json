@@ -1,0 +1,104 @@
+{
+  "checks": [
+    {
+      "check": "Clone with a separate object database",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.119
+    },
+    {
+      "check": "Identify checkout",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.002
+    },
+    {
+      "check": "Check clean initial worktree",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.015
+    },
+    {
+      "check": "Full unittest suite Python 311",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 6.401
+    },
+    {
+      "check": "Full unittest suite Python 312",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 6.68
+    },
+    {
+      "check": "Public commands, negative exit contracts and all original policies",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 1.421
+    },
+    {
+      "check": "README shell block 1",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.218
+    },
+    {
+      "check": "README shell block 2",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.129
+    },
+    {
+      "check": "README shell block 3",
+      "expected_exit": 1,
+      "exit": 1,
+      "elapsed_seconds": 0.063
+    },
+    {
+      "check": "README Python SDK example",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.05
+    },
+    {
+      "check": "README shell block 5",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 7.834
+    },
+    {
+      "check": "Create isolated package target with available build tools",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 2.514
+    },
+    {
+      "check": "Install from checkout with package networking disabled",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 1.181
+    },
+    {
+      "check": "Import installed wheel outside checkout",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.045
+    },
+    {
+      "check": "Installed console script with package data",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.212
+    },
+    {
+      "check": "Installed module help",
+      "expected_exit": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.056
+    }
+  ],
+  "commit": "41da73f45e3f3bc14d6307c6ad6467063b6c93b7",
+  "initial_clean": true,
+  "deterministic_report_fields_match": true,
+  "status": "passed"
+}
