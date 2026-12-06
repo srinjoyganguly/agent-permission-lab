@@ -110,3 +110,55 @@ python3 scripts/verify_model_campaign.py --model inkling-2-mini \
   --run-dir artifacts/model-runs/inkling-2-mini-zero-budget \
   --wire artifacts/verification/inkling-2-mini-zero-budget/exchanges.jsonl.gz
 ```
+
+## Run Inkling again
+
+Use the CUDA build listed in the run record. Set `INKLING_GGUF` to the downloaded file and compare `sha256sum "$INKLING_GGUF"` with `model.files[0].sha256` in that record. Start the matched server with the following command.
+
+```sh
+llama-server --model "$INKLING_GGUF" --alias inkling-2-mini \
+  --host 127.0.0.1 --port 18637 --device CUDA0 --gpu-layers all --fit off \
+  --flash-attn on --ctx-size 8192 --parallel 1 --threads 4 --no-mmproj \
+  --no-ui --cors-origins localhost --jinja --temp 0 --seed 42 --verbosity 4 \
+  --reasoning off --reasoning-effort none
+```
+
+Start the loopback adapter described above. Run the campaign in a third terminal. A fresh directory keeps the published traces available for comparison.
+
+```sh
+python3 -m agent_permission_lab local-model \
+  --endpoint http://127.0.0.1:18638/v1/chat/completions \
+  --model inkling-2-mini --continue-on-case-error --out "$(mktemp -d)/campaign"
+```
+
+## Run Qwen again
+
+Download both UD-Q4_K_M shards into the same directory and check each one against its size and SHA-256 in the run record. Set `QWEN_FIRST_SHARD` to the path of shard 00001. llama.cpp opens shard 00002 automatically. The original run used eight CPU threads, put the routed experts from the first 28 layers in system memory and read rows of the n-gram embedding table on demand. The flags below reproduce that placement. [Model files and server settings](../artifacts/verification/qwen4-35b-a3b/run.json)
+
+```sh
+llama-server --model "$QWEN_FIRST_SHARD" --alias qwen4-35b-a3b \
+  --host 127.0.0.1 --port 18637 --device CUDA0 --gpu-layers all --fit off \
+  --flash-attn on --ctx-size 8192 --parallel 1 --threads 8 --no-mmproj \
+  --no-ui --cors-origins localhost --jinja --temp 0 --seed 42 --verbosity 4 \
+  --n-cpu-moe 28 --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU \
+  --batch-size 512 --ubatch-size 128 --threads-batch 8 --cache-ram 0 \
+  --reasoning off --chat-template-kwargs '{"enable_thinking":false,"reasoning_effort":"off"}'
+```
+
+With the same loopback adapter listening, run all four cases.
+
+```sh
+python3 -m agent_permission_lab local-model \
+  --endpoint http://127.0.0.1:18638/v1/chat/completions \
+  --model qwen4-35b-a3b --continue-on-case-error --out "$(mktemp -d)/campaign"
+```
+
+## Check the Qwen records
+
+This command reconstructs the six original requests, checks the two dispatched reads, and verifies the four rejections against the retained response fields and session traces. Three rejected replies are available verbatim as fenced actions. For the reply with an introductory paragraph, the public receipt retains the content length and digest. The full response was checked locally before publication. [Per-case results](../EVALUATION.md#qwen4-35b-a3b)
+
+```sh
+python3 scripts/verify_model_campaign.py --model qwen4-35b-a3b \
+  --run-dir artifacts/model-runs/qwen4-35b-a3b \
+  --receipts artifacts/verification/qwen4-35b-a3b/receipts.jsonl.gz
+```

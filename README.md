@@ -4,7 +4,7 @@ Check a permission-guard change before merging it. Give the current guard and it
 
 The example is a research summary prepared from three synthetic measurements. A host can revise the draft, revoke a grant or cancel publication while the review is in progress. A successful publication adds one record to an in-memory archive. A human still approves any real release.
 
-On the same four local release cases, Bonsai reached three release goals. Inkling's first reply failed the client contract in each case, before the guard received an action. The case records show where progress stopped and which permission decisions could actually be checked. [Local model comparison](EVALUATION.md#four-case-model-comparison)
+Three models ran the same four release cases on one RTX 3080 Ti laptop. Bonsai completed three releases, and the guard blocked two forbidden requests. Qwen made two permitted reads before reply formatting stopped it. Inkling's replies stopped at the client before any tool call. Only the Bonsai run exercised the guard on a forbidden request. [Results by model and case](EVALUATION.md#four-case-model-comparison)
 
 ## Three-minute quickstart
 

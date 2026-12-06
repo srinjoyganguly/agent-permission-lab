@@ -16,3 +16,28 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
       - run: python scripts/check_release.py --out "${RUNNER_TEMP}/permission-lab"
+      - name: Replay published model campaigns
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence=artifacts/verification
+          actual="$RUNNER_TEMP/campaign-check.json"
+          python "$evidence/bonsai/verify_campaign.py" \
+            --wire "$evidence/bonsai/exchanges.jsonl.gz" --run-dir artifacts/local-model > "$actual"
+          diff -u "$evidence/bonsai/wire-check.json" "$actual"
+
+          verify_record() {
+            local record=$1 model=$2 mode=$3
+            local capture=exchanges.jsonl.gz expected=wire-check.json
+            if [[ $mode == receipts ]]; then
+              capture=receipts.jsonl.gz
+              expected=receipt-check.json
+            fi
+            python scripts/verify_model_campaign.py --model "$model" \
+              --run-dir "artifacts/model-runs/$record" "--$mode" "$evidence/$record/$capture" > "$actual"
+            diff -u "$evidence/$record/$expected" "$actual"
+          }
+
+          verify_record inkling-2-mini-zero-budget inkling-2-mini wire
+          verify_record inkling-2-mini inkling-2-mini receipts
+          verify_record qwen4-35b-a3b qwen4-35b-a3b receipts

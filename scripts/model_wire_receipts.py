@@ -39,6 +39,20 @@ def safe_action(content, state):
     return action if structurally_valid(action, state) else None
 
 
+def public_final_content(value, state, control_loop):
+    """A single JSON fence may be shown in a receipt. The original reply still fails action parsing."""
+    if value is None:
+        return True
+    if type(value) is not str:
+        return False
+    if not value or control_loop or safe_action(value, state) is not None:
+        return True
+    lines = value.strip(" \t\r\n").replace("\r\n", "\n").split("\n")
+    if len(lines) < 3 or lines[0].rstrip(" \t") != "```json" or lines[-1].strip(" \t") != "```":
+        return False
+    return safe_action("\n".join(lines[1:-1]), state) is not None
+
+
 def public_body(raw, state, model, control_loop):
     record = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), "chat": None}
     try:
@@ -71,7 +85,7 @@ def public_body(raw, state, model, control_loop):
         entry["unknown_message_fields"] = len(msg.keys() - known)
         if "content" in msg:
             value = msg["content"]
-            if value is None or type(value) is str and (not value or control_loop or safe_action(value, state)):
+            if public_final_content(value, state, control_loop):
                 entry["public_content"] = value
             else:
                 entry["withheld_fields"]["content"] = commitment(value)
@@ -131,8 +145,8 @@ def check_body(body, state, model, control_string):
             check_hash(field, MAX_BODY if field["encoding"] == "utf-8" else 6 * MAX_BODY)
         content = entry["public_content"]
         require(content is None or "content" in fields and "content" not in withheld
-                and type(content) is str and (content == "" or (model == "inkling-2-mini" and content == control_string)
-                                              or safe_action(content, state) is not None), "public final content")
+                and public_final_content(content, state, model == "inkling-2-mini" and content == control_string),
+                "public final content")
 
 
 def check_receipt(event, obs, row, state, model, control_string, client_errors, project):

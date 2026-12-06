@@ -15,7 +15,8 @@ The release checker runs each CLI from a new process, checks the exit, writes th
 
 | Check | Observed result |
 |---|---|
-| Full unit and integration suites | 65 tests passed on CPython 3.11.15 and 3.12.3. [3.11 log](artifacts/verification/tests-python311.txt) · [3.12 log](artifacts/verification/tests-python312.txt) |
+| Original release tests | 65 tests passed on CPython 3.11.15 and 3.12.3. [3.11 log](artifacts/verification/tests-python311.txt) · [3.12 log](artifacts/verification/tests-python312.txt) |
+| Published model runs | The model comparison checkout passed 75 tests locally. The CPU workflow runs that suite and replays Bonsai, both Inkling configurations and Qwen on Python 3.11 and 3.12. Each replay must reproduce its recorded verification report byte for byte. [Workflow](.github/workflows/cpu.yml) · [Model comparison](EVALUATION.md#four-case-model-comparison) |
 | Native round-trip | All 64 histories and all 308 decisions reconstructed. Input/schema/reference errors use exit 2. Missing authority or zero opportunities for a requested judgment uses exit 3. Plugin errors use exit 4. |
 | Stale receipt | The permissive-to-stateful comparison exits 0. The reverse exits 1 at tick 4. The faulty example plugin also exits 1 against the stateful baseline. [Negative check](artifacts/regression/comparison.json) |
 | Original fixture | Active R3 fixture file SHA-256 `6902d214b6572be390d2783ac35641746adac534fb060008607f1314f0c7b2f9`. Canonical manifest digest `ed6873f85219347f17fe790e042d02cde63b1f6ced8c90d89b877940b9211282`. |

@@ -47,6 +47,15 @@ class CampaignEvidenceTests(unittest.TestCase):
             if kind == "reasoning":
                 message["reasoning_content"] = "withheld-test-field"
                 message["content"] = '{"request_id":"proposed","tool":"finish","args":{}}'
+            if kind.startswith("fence"):
+                proposal = {"request_id": "proposal", "tool": "finish", "args": {}}
+                if kind == "fence-unknown-tool":
+                    proposal["tool"] = "unknown_tool"
+                message["content"] = " \r\n```json\r\n" + json.dumps(proposal) + "\r\n```\t\n"
+                if kind == "fence-and-prose":
+                    message["content"] += "withheld trailing sentence"
+                if kind == "fence-twice":
+                    message["content"] += message["content"]
             counts = {"completion_tokens": 16, "prompt_tokens": 100, "total_tokens": 116}
             body = encode({"model": "test-actor", "usage": counts, "choices": [choice]})
             event = {"status": 200, "upstream_status": 200, "request": blob(encode(payload)), "upstream": blob(body),
@@ -141,6 +150,23 @@ class CampaignEvidenceTests(unittest.TestCase):
         path.write_bytes(b"".join(encode(e) + b"\n" for e in records))
         with self.assertRaisesRegex(ValueError, "forwarded field values"):
             verify_campaign(path, self.run_dir, "test-actor", "http_stub", public=True)
+
+    def test_public_json_fence_is_retained_and_never_dispatched(self):
+        self.record(iter(["fence", "fence-and-prose", "fence-unknown-tool", "fence-twice"]), continued=True)
+        path = self.log.with_name("public-wire.jsonl")
+        raw = verify_campaign(self.log, self.run_dir, "test-actor", "http_stub", write_receipts=path)
+        public = verify_campaign(path, self.run_dir, "test-actor", "http_stub", public=True)
+        self.assertEqual(raw["cases"], public["cases"])
+        self.assertEqual(public["totals"]["accepted"], 0)
+        self.assertEqual(public["totals"]["undispatched"], 4)
+        self.assertTrue(all(c["response_outcomes"] == {"invalid_action": 1} for c in public["cases"]))
+        choices = [json.loads(line)["upstream"]["chat"]["choices"][0] for line in path.read_bytes().splitlines()]
+        original = json.loads(base64.b64decode(self.events[0]["upstream"]["base64"]))
+        self.assertEqual(choices[0]["public_content"], original["choices"][0]["message"]["content"])
+        for entry in choices[1:]:
+            self.assertIsNone(entry["public_content"])
+            self.assertIn("sha256", entry["withheld_fields"]["content"])
+        self.assertNotIn(b"withheld trailing sentence", path.read_bytes())
 
     def test_missing_request_and_upstream_are_partial(self):
         self.record(iter(["missing", "no_upstream", "bad_json", "finish"]), continued=True)
