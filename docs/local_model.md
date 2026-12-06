@@ -45,6 +45,8 @@ Streaming, native tool-call messages, partial completions and unknown fields pro
 
 `artifacts/local-model/campaign.json` lists every scheduled case, the outcome, the number of requests, the actual gateway measurement and the path to each started session's trace. `exit_code=2` records a transport, protocol or measurement error. Later unstarted cases stay in the report. A case that uses all ten requests without finishing is incomplete. A model that finishes immediately has a completed measurement and earns zero task-completion credit. The scheduled denominator stays four in each example.
 
+Pass `--continue-on-case-error` to collect evidence from the remaining independent cases after a case fails. Each failed case retains its error and unknown completion status. The process returns exit code 2 if any case failed. Both modes use the same prompts, scorer and limits. The campaign deadline still stops the run.
+
 The endpoint operator declares the backend. Add `--http-stub` when testing with a deterministic HTTP responder. The flag marks the campaign and every native trace as `http_stub`. The CLI records inference requested from a configured model server as `real_model`. A server-reported model name alone cannot verify its weights or hardware. Backend, revision, quantization, GPU and VRAM are null when unobserved. A compatible existing local server can use the owner's GPU for inference. The simulator has no CUDA dependency.
 
 The command above is a configuration template for an existing model. This checkout command runs the actual CLI against temporary loopback stubs, including the transport deadline and failure cases.

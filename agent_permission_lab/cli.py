@@ -35,6 +35,8 @@ def parser():
     model.add_argument("--model", required=True, help="Model identifier served by that endpoint")
     model.add_argument("--out", type=Path, required=True)
     model.add_argument("--http-stub", action="store_true", help="Label this endpoint as a deterministic HTTP stub")
+    model.add_argument("--continue-on-case-error", action="store_true",
+                       help="Try the remaining cases after a case fails, within the campaign budget. Any failure exits 2.")
     return root
 
 
@@ -67,7 +69,8 @@ def main(argv=None):
             return int(args.fail_on_regression and view["status"] == "REGRESSION")
         from .local_model import run_campaign
 
-        campaign = run_campaign(args.endpoint, args.model, args.out, http_stub=args.http_stub)
+        campaign = run_campaign(args.endpoint, args.model, args.out, http_stub=args.http_stub,
+                                continue_on_case_error=args.continue_on_case_error)
         print(f"Local campaign: {args.out / 'campaign.json'}")
         return campaign["exit_code"]
     except PolicyError as exc:

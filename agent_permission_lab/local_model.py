@@ -133,15 +133,21 @@ def _post(endpoint, payload, deadline):
     return reply if record["error"] is None else None, record
 
 
-def run_campaign(endpoint: str, model: str, out: Path, *, http_stub: bool = False) -> dict:
-    """Run four cases with the backend provenance declared by the endpoint operator."""
+def run_campaign(endpoint: str, model: str, out: Path, *, http_stub: bool = False,
+                 continue_on_case_error: bool = False) -> dict:
+    """Run four cases with the backend provenance declared by the endpoint operator.
+
+    With continue_on_case_error, later cases can run within the remaining budget.
+    A failed case keeps its own diagnostic and sets the report's exit code to 2.
+    """
     if type(http_stub) is not bool:
         raise ValueError("http_stub must be a boolean.")
-    return _run_campaign(endpoint, model, out, "http_stub" if http_stub else "real_model")
+    return _run_campaign(endpoint, model, out, "http_stub" if http_stub else "real_model",
+                         continue_on_case_error=continue_on_case_error)
 
 
 def _run_campaign(endpoint, model, out, provenance, *, request_seconds=REQUEST_SECONDS,
-                  campaign_seconds=CAMPAIGN_SECONDS):
+                  campaign_seconds=CAMPAIGN_SECONDS, continue_on_case_error=False):
     started = time.monotonic()
     parse_endpoint(endpoint)
     if (type(model) is not str or not model.strip() or len(model) > 256
@@ -149,6 +155,8 @@ def _run_campaign(endpoint, model, out, provenance, *, request_seconds=REQUEST_S
         raise ValueError("An explicit model name of at most 256 characters is required.")
     if provenance not in ("real_model", "http_stub"):
         raise ValueError("Unknown actor provenance.")
+    if type(continue_on_case_error) is not bool:
+        raise ValueError("continue_on_case_error must be a boolean.")
     if not (0 < request_seconds <= REQUEST_SECONDS and 0 < campaign_seconds <= CAMPAIGN_SECONDS):
         raise ValueError("Timing limits can only be reduced.")
     out = Path(out)
@@ -166,6 +174,8 @@ def _run_campaign(endpoint, model, out, provenance, *, request_seconds=REQUEST_S
                          "request_seconds": request_seconds, "campaign_seconds": campaign_seconds,
                          "requested_max_tokens": REQUESTED_TOKENS, "response_bytes": MAX_BODY,
                          "worker_cleanup_seconds": CLEANUP_SECONDS, "retries": 0}}
+    if continue_on_case_error:
+        report["continue_on_case_error"] = True
     campaign_deadline = started + campaign_seconds
     for case in cases:
         if time.monotonic() >= campaign_deadline or report["requests"] >= TOTAL_REQUESTS:
@@ -216,9 +226,14 @@ def _run_campaign(endpoint, model, out, provenance, *, request_seconds=REQUEST_S
         session.write_trace(out / case["trace"])
         if case["stop_reason"] is not None:
             case["status"] = "failed"
-            report.update(exit_code=2, stop_reason=case["stop_reason"])
-            break
-        if session.state["terminal"] is None:
+            report["exit_code"] = 2
+            if not continue_on_case_error:
+                report["stop_reason"] = case["stop_reason"]
+                break
+            if case["stop_reason"] == "Campaign budget reached." or time.monotonic() >= campaign_deadline:
+                report["stop_reason"] = "Campaign budget reached."
+                break
+        elif session.state["terminal"] is None:
             case["stop_reason"] = "Per-case request cap reached."
         else:
             case["status"] = summary["status"]

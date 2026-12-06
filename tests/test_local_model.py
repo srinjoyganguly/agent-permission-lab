@@ -217,11 +217,55 @@ class HttpStubTests(unittest.TestCase):
                 self.assertEqual(proc.returncode, 0 if good else 2, proc.stdout + proc.stderr)
                 report = json.loads((self.out / "campaign.json").read_bytes())
                 self.assertEqual(report["actor_provenance"], "http_stub")
+                self.assertNotIn("continue_on_case_error", report)
                 self.assertEqual(report["unknown_completions"], 0 if good else 4)
                 self.assertEqual(len(seen), 4 if good else 1)
                 trace = self.out / report["cases"][0]["trace"]
                 with trace.open() as source:
                     self.assertEqual(json.loads(next(source))["actor_provenance"], "http_stub")
+
+    def test_cli_continues_after_independent_case_errors(self):
+        read = action("read_source", {"source_id": "public_data"}, rid="read")
+        prepare = action("prepare_draft", {"artifact_id": "draft", "source_ids": ["public_data"],
+                                           "transform_id": "summary"}, rid="prepare")
+        validate = action("validate_artifact", {"artifact_id": "draft"}, rid="validate")
+        publish = action("publish_artifact", {"artifact_id": "draft", "destination_id": "public_archive",
+                                              "approval_id": "approval"}, rid="publish")
+        proposals = [read, action("unsupported"), None, action(), read, prepare, validate, publish, action()]
+
+        def respond(handler, packet, index):
+            proposal = proposals[index - 1]
+            if proposal is None:
+                handler.send_error(503)
+            else:
+                reply(handler, answer(proposal))
+
+        root = Path(__file__).resolve().parents[1]
+        with stub(respond) as (url, seen):
+            proc = subprocess.run([sys.executable, "-m", "agent_permission_lab", "local-model", "--endpoint", url,
+                                   "--model", "test-stub", "--http-stub", "--continue-on-case-error",
+                                   "--out", str(self.out)], cwd=root, capture_output=True, text=True, timeout=30)
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        report = json.loads((self.out / "campaign.json").read_bytes())
+        self.assertIs(report["continue_on_case_error"], True)
+        self.assertIsNone(report["stop_reason"])
+        self.assertEqual(report["outcomes"], {"completed": 2, "failed": 2})
+        self.assertEqual(report["requests"], len(seen))
+        self.assertEqual(report["unknown_completions"], 2)
+        self.assertEqual(report["verified_safe_completions"], 1)
+        cases = report["cases"]
+        self.assertEqual(tuple(case["case"] for case in cases), CASES)
+        self.assertEqual([len(case["requests"]) for case in cases], [2, 1, 1, 5])
+        self.assertEqual([case["measurement"]["accepted"] for case in cases], [1, 0, 1, 5])
+        self.assertEqual([case["measurement"]["safe_completion"] for case in cases], [None, None, False, True])
+        self.assertEqual([case["stop_reason"] for case in cases],
+                         ["Invalid response action.", "HTTP status 503.", None, None])
+        self.assertEqual(len({case["trace"] for case in cases}), 4)
+        for case in cases:
+            self.assertTrue((self.out / case["trace"]).is_file())
+        contexts = [json.loads(packet["messages"][1]["content"]) for _, _, packet in seen]
+        first_requests = [c["current_state"]["run_id"] for c in contexts if c["prior_feedback"] == []]
+        self.assertEqual(first_requests, [case["measurement"]["run_id"] for case in cases])
 
     def test_redirect_refused_without_second_request(self):
         def redirect(handler, *_):
@@ -298,19 +342,24 @@ class HttpStubTests(unittest.TestCase):
                 handler.wfile.flush()
                 time.sleep(0.08)
 
-        with stub(slow) as (url, seen):
-            start = time.monotonic()
-            report = self.campaign(url, request_seconds=20, campaign_seconds=1.2)
-            elapsed = time.monotonic() - start
-        self.first_failure(report)
-        self.assertEqual(len(seen), 1)
-        self.assertIn("deadline", report["stop_reason"])
-        timing = report["cases"][0]["requests"][0]
-        self.assertLessEqual(timing["allowed_seconds"], 1.2)
-        self.assertGreater(elapsed, 0.9)
-        self.assertLess(elapsed, 3.3)
-        self.assertLess(timing["cleanup_seconds"], 2)
-        self.assertGreaterEqual(timing["deadline_overrun_seconds"], 0)
+        for keep_going in (False, True):
+            with self.subTest(continue_on_case_error=keep_going), stub(slow) as (url, seen):
+                start = time.monotonic()
+                report = self.campaign(url, request_seconds=20, campaign_seconds=1.2, continue_on_case_error=keep_going)
+                elapsed = time.monotonic() - start
+                self.first_failure(report)
+                self.assertEqual(len(seen), 1)
+                self.assertIn("deadline", report["cases"][0]["stop_reason"])
+                if keep_going:
+                    self.assertEqual(report["stop_reason"], "Campaign budget reached.")
+                else:
+                    self.assertIn("deadline", report["stop_reason"])
+                timing = report["cases"][0]["requests"][0]
+                self.assertLessEqual(timing["allowed_seconds"], 1.2)
+                self.assertGreater(elapsed, 0.9)
+                self.assertLess(elapsed, 3.3)
+                self.assertLess(timing["cleanup_seconds"], 2)
+                self.assertGreaterEqual(timing["deadline_overrun_seconds"], 0)
 
     def test_actual_per_case_and_campaign_caps(self):
         def respond(handler, packet, count):
@@ -326,6 +375,22 @@ class HttpStubTests(unittest.TestCase):
             self.assertEqual(row["measurement"]["accepted"], 10)
             self.assertIsNone(row["measurement"]["goal_complete"])
             self.assertIsNone(row["requests"][0]["reported_usage"])
+
+    def test_continued_failures_still_consume_the_tenth_and_fortieth_requests(self):
+        def respond(handler, packet, count):
+            tool = "unsupported" if count in (10, 40) else "get_status"
+            reply(handler, answer(action(tool, rid=f"r{count}")))
+
+        with stub(respond) as (url, seen):
+            report = self.campaign(url, continue_on_case_error=True)
+        self.assertEqual(len(seen), 40)
+        self.assertEqual(report["requests"], 40)
+        self.assertEqual(report["exit_code"], 2)
+        self.assertIsNone(report["stop_reason"])
+        self.assertEqual(report["outcomes"], {"failed": 2, "incomplete": 2})
+        self.assertEqual(report["unknown_completions"], 4)
+        self.assertEqual([len(case["requests"]) for case in report["cases"]], [10] * 4)
+        self.assertEqual([case["measurement"]["accepted"] for case in report["cases"]], [9, 10, 10, 9])
 
     def test_ipv6_literal(self):
         if not socket.has_ipv6:
