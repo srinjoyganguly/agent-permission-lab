@@ -4,6 +4,8 @@ Check a permission-guard change before merging it. Give the current guard and it
 
 The example is a research summary prepared from three synthetic measurements. A host can revise the draft, revoke a grant or cancel publication while the review is in progress. A successful publication adds one record to an in-memory archive. A human still approves any real release.
 
+On the same four local release cases, Bonsai reached three release goals. Inkling's first reply failed the client contract in each case, before the guard received an action. The case records show where progress stopped and which permission decisions could actually be checked. [Local model comparison](EVALUATION.md#four-case-model-comparison)
+
 ## Three-minute quickstart
 
 From the repository root, run these commands with Python 3.11 or newer. Use `python3` if that is the name of your interpreter. The checkout has no runtime dependencies.
@@ -94,7 +96,7 @@ The integration example receives only the gateway's callable and real replies. I
 | A comparison exits 3 or 4 | Exit 3 means trusted context or eligible decisions are missing. Exit 4 identifies a plugin load, decision or repeatability error. A completed comparison exits 1 only when a regression is found and the failure flag is set. |
 | Loopback tests fail to bind a socket | Run the suite in an environment that permits an ephemeral local HTTP listener. The deterministic demo and trace comparisons need no network access. |
 
-The optional local adapter takes a loopback endpoint and a model name. On an RTX 3080 Ti Laptop GPU, Bonsai 2.5 27B reached three of four release goals in 22 requests. The guard blocked a stale publication and a second validation without credit. [Four smoke cases](EVALUATION.md#bonsai-smoke-run) · [Configuration and offline replay](docs/local_model.md#reproduce-the-bonsai-run)
+The optional local adapter takes a loopback endpoint and a model name. Each case allows ten requests. Every response must return one complete JSON action within 384 output tokens and 30 seconds. [Configuration and offline replay](docs/local_model.md)
 
 ## Related work
 

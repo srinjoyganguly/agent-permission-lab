@@ -94,3 +94,19 @@ python3 -m agent_permission_lab local-model \
 ```
 
 Stopping the server releases its GPU allocations. To keep the endpoint available between jobs, add `--sleep-idle-seconds 60` to the server command. The next chat request reloads the weights from disk. `GET /props` reports `is_sleeping` without waking the model. [Upstream sleep behaviour](https://github.com/ggml-org/llama.cpp/blob/7258196bf3df9cd7d78e8a00111f5412cf8c55da/tools/server/README.md#sleeping-on-idle)
+
+## Check the Inkling records
+
+The published model hashes and command line identify the exact IQ3_S build. The matched run used native effort zero. The diagnostic added a zero-token reasoning budget. The original guard, prompts, gateway and scoring were identical in both. [Matched run](../artifacts/verification/inkling-2-mini/run.json) · [Diagnostic](../artifacts/verification/inkling-2-mini-zero-budget/run.json)
+
+The matched receipts include the original requests, response-field names, stop reasons, token counts and the public structured action when present. Reasoning text is represented by its byte length and SHA-256. Before publication, the original response bytes were verified locally. A reader can check the retained fields and replay the traces. Recomputing a digest of withheld text requires those original bytes.
+
+```sh
+python3 scripts/verify_model_campaign.py --model inkling-2-mini \
+  --run-dir artifacts/model-runs/inkling-2-mini \
+  --receipts artifacts/verification/inkling-2-mini/receipts.jsonl.gz
+
+python3 scripts/verify_model_campaign.py --model inkling-2-mini \
+  --run-dir artifacts/model-runs/inkling-2-mini-zero-budget \
+  --wire artifacts/verification/inkling-2-mini-zero-budget/exchanges.jsonl.gz
+```
