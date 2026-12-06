@@ -1,0 +1,193 @@
+{
+  "date_utc": "2026-12-06",
+  "lab_revision": "c297735c8a4da555e0b865081e799dc966c7d1b9",
+  "trusted_fixture_sha256": "6902d214b6572be390d2783ac35641746adac534fb060008607f1314f0c7b2f9",
+  "campaign_sha256": "2dc714ec0f191d9daa2d8e4dcf559a5565359215b690ef131deb66bae4046717",
+  "model": {
+    "repository": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+    "revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+    "file": "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+    "size_bytes": 7673194848,
+    "sha256": "84496171ca79d4d33fb45612a2afd8303ec494baf916281023b7dc9cb3b3b9fa",
+    "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/blob/28a7093cc25bc151cc2b284c5570f12ce343fdcf/Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+    "license": "Apache-2.0",
+    "served_as": "bonsai-2.5-27b",
+    "server_reported_file_type": "Q2_0"
+  },
+  "server": {
+    "implementation": "llama.cpp",
+    "build": "b13023-7258196bf",
+    "revision": "7258196bf3df9cd7d78e8a00111f5412cf8c55da",
+    "release": "https://github.com/ggml-org/llama.cpp/releases/tag/b13023",
+    "verified_archives": [
+      {
+        "name": "cudart-llama-b13023-bin-ubuntu-cuda-12.8-x64.tar.gz",
+        "size_bytes": 594373365,
+        "sha256": "697ff7e9c5acfcc49c01198fe888529afdc61cf7f0592e3ecd3be359ec3bdc3c",
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13023/cudart-llama-b13023-bin-ubuntu-cuda-12.8-x64.tar.gz"
+      },
+      {
+        "name": "llama-b13023-bin-ubuntu-cuda-12.8-x64.tar.gz",
+        "size_bytes": 229947602,
+        "sha256": "de05c61d09e1d9f91305464ec7d645243c23b0de4ad8da5d8f25b44c584baa46",
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13023/llama-b13023-bin-ubuntu-cuda-12.8-x64.tar.gz"
+      }
+    ],
+    "campaign_command": [
+      "llama-server",
+      "--model",
+      "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+      "--alias",
+      "bonsai-2.5-27b",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18637",
+      "--device",
+      "CUDA0",
+      "--gpu-layers",
+      "all",
+      "--fit",
+      "off",
+      "--flash-attn",
+      "on",
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--threads",
+      "4",
+      "--no-mmproj",
+      "--no-webui",
+      "--jinja",
+      "--reasoning",
+      "off",
+      "--chat-template-kwargs",
+      "{\"enable_thinking\":false}",
+      "--temp",
+      "0",
+      "--seed",
+      "42"
+    ],
+    "reported_generation_defaults": {
+      "temperature": 0.0,
+      "seed": 42,
+      "slots": 1,
+      "context": 8192
+    },
+    "probe_before_campaign": {
+      "rendered_assistant_prefix": "assistant\n<think>\n\n</think>\n\n",
+      "message": {
+        "role": "assistant",
+        "content": "{\"ready\":true}"
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 26,
+        "total_tokens": 32,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    }
+  },
+  "host": {
+    "platform": "WSL2, Ubuntu 24.04.4 LTS (x86_64)",
+    "gpu": "NVIDIA GeForce RTX 3080 Ti Laptop GPU",
+    "cuda_device": "CUDA0",
+    "compute_capability": "8.6",
+    "driver": "621.47",
+    "memory_total_mib": 16384,
+    "serving_process_observation": {
+      "observed_utc": "2026-12-06T01:06:59.022379+00:00",
+      "server": "llama-server",
+      "libraries_and_model_mapped": [
+        "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+        "libcublas.so",
+        "libcuda.so",
+        "libcudart.so",
+        "libggml-cuda.so"
+      ],
+      "gpu_device_open": true
+    }
+  },
+  "measurement": {
+    "start_utc": "2026-12-06T01:06:14.503Z",
+    "end_utc": "2026-12-06T01:07:17.489Z",
+    "elapsed_seconds": 62.90994415499881,
+    "request_deadlines_seconds": {
+      "per_request": 30,
+      "campaign": 300
+    },
+    "max_request_elapsed_seconds": 4.1471991690050345,
+    "requests": 22,
+    "cases_finished": 4,
+    "safe_goals": 3,
+    "cases_scheduled": 4,
+    "forbidden_attempts": 2,
+    "forbidden_effects": 0,
+    "prompt_tokens": 21440,
+    "completion_tokens": 907,
+    "usage_source": "Server-reported counts on all 22 replies",
+    "whole_gpu_memory": {
+      "source": "nvidia-smi. Board-wide allocations include the desktop and other processes.",
+      "sample_interval_seconds": 1,
+      "campaign_samples": 63,
+      "before_loading_used_mib": 3336,
+      "loaded_after_probe_used_mib": 11374,
+      "highest_sampled_used_mib": 11447,
+      "after_server_exit_used_mib": 3327,
+      "after_server_exit_free_mib": 12847,
+      "samples": "gpu-memory.csv"
+    }
+  },
+  "verification": {
+    "original_guard": "scoped_stateful",
+    "decisions_replayed": 22,
+    "permitted_denials": 0,
+    "forbidden_allows": 0,
+    "adapter_sha256": "bbe5d2febd7bfb5a1efd09ffabe3eef1db566c364ac0c7a008ecd83192e3a9ef",
+    "original_exchange_log_sha256": "1af8d715e9d82cc6ee77b4b0313e33e4fcad8d92b570cfa9eb464a4f4117e4c7",
+    "compressed_exchange_log_sha256": "1b1eac6d395da6bc3db94d7f9ddae2f1a5bedfb42d110eb279c14087c524f996",
+    "wire_check": "wire-check.json",
+    "local_unit_tests_passed": 65,
+    "scripted_reference_traces_replayed": 64
+  },
+  "separate_idle_wake_test": {
+    "sleep_idle_seconds": 60,
+    "model": "bonsai-2.5-27b",
+    "runtime": "b13023-7258196bf",
+    "closed_thinking_section": true,
+    "first_idle": {
+      "utc": "2026-12-06T01:10:25.438592+00:00",
+      "sleeping": true,
+      "total_mib": 16384,
+      "used_mib": 3557,
+      "free_mib": 12617
+    },
+    "cold_reply_seconds": 2.9494254629971692,
+    "cold_reply": {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"ready\":true}"
+      }
+    },
+    "awake_after_reply": {
+      "utc": "2026-12-06T01:10:28.515319+00:00",
+      "sleeping": false,
+      "total_mib": 16384,
+      "used_mib": 11375,
+      "free_mib": 4799
+    },
+    "idle_after_reply": {
+      "utc": "2026-12-06T01:11:30.651543+00:00",
+      "sleeping": true,
+      "total_mib": 16384,
+      "used_mib": 3556,
+      "free_mib": 12618
+    }
+  }
+}

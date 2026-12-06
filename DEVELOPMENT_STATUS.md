@@ -21,7 +21,7 @@ The release checker runs each CLI from a new process, checks the exit, writes th
 | Original fixture | Active R3 fixture file SHA-256 `6902d214b6572be390d2783ac35641746adac534fb060008607f1314f0c7b2f9`. Canonical manifest digest `ed6873f85219347f17fe790e042d02cde63b1f6ced8c90d89b877940b9211282`. |
 | Independent fixture parity | Zero discrepancies in 640 episode-field and 2,464 invocation-field comparisons. The kit's four feasibility scripts also exited 0 in a temporary directory. [Parity receipt and reproduction command](artifacts/verification/fixture-parity.json) · [Feasibility runner output](artifacts/verification/reviewed-probe.json) |
 | Browser | Headless Chrome 158.0.8127.91 rendered the initial table, all three case filters, a changed timeline, the recorded regression and the 390-pixel layout. The hostile note displayed as text and created no image or executable script. [Browser observations](artifacts/verification/browser.json) · [Desktop](artifacts/verification/report-desktop.png) · [Mobile](artifacts/verification/report-mobile.png) · [Timeline](artifacts/verification/report-timeline.png) · [Comparison](artifacts/verification/report-comparison.png) |
-| Optional transport | 13 adapter tests exercised the public CLI, actual loopback HTTP, IPv4/IPv6, deadlines, redirects, byte and request limits, proxy isolation and failed/unstarted cases. Actor provenance was `http_stub`. No live model ran. Backend, revision, quantization, GPU usage and VRAM remain unmeasured. |
+| Optional transport | 13 adapter tests exercised the public CLI, loopback HTTP, IPv4/IPv6, deadlines, redirects, byte and request limits, proxy isolation and failed/unstarted cases. A separate 6 December run captured 22 responses from Bonsai on an RTX 3080 Ti Laptop GPU. [Run and replay results](EVALUATION.md#bonsai-smoke-run) |
 
 ## Contract audit
 
@@ -41,4 +41,4 @@ GitHub Actions completed both Python jobs successfully on the published verifica
 
 ## Owner handoff
 
-Check the stale receipt against both digest fields, rerun the negative regression and review the limits before using the evidence in a portfolio. A separate experiment would need an explicitly configured loopback model server. No production release, customer deployment, GPU benchmark or live-model behavior was assessed. [Ten review questions](OWNERSHIP_GUIDE.md) · [Evaluation scope](EVALUATION.md)
+Check the stale receipt against both digest fields, rerun the negative regression and review the limits before using the evidence in a portfolio. The local model evidence covers four simulated cases on one laptop. Production use and customer adoption require separate evidence. [Ten review questions](OWNERSHIP_GUIDE.md) · [Evaluation scope](EVALUATION.md)

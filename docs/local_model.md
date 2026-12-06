@@ -52,3 +52,43 @@ The command above is a configuration template for an existing model. This checko
 ```sh
 python3 -m unittest discover -s tests -p test_local_model.py -v
 ```
+
+## Reproduce the Bonsai run
+
+The recorded run uses the publisher's text-only `Ternary-Bonsai-2.5-27B-Q2_0.gguf` with the Linux CUDA 12.8 build of llama.cpp b13023. The run record identifies the exact revisions, file sizes and SHA-256 digests. The CLI leaves its hardware fields null because HTTP cannot verify them. The operator record supplies the file check, GPU observations and server settings. [Run record](../artifacts/verification/bonsai/run.json) · [Published results](../EVALUATION.md#bonsai-smoke-run)
+
+To check the saved responses and reconstruct all four traces, run this command from the checkout root. It uses the Python standard library and the checked-in fixtures.
+
+```sh
+python3 artifacts/verification/bonsai/verify_campaign.py \
+  --lab-root . --run-dir artifacts/local-model \
+  --wire artifacts/verification/bonsai/exchanges.jsonl.gz
+```
+
+For a fresh run, set `BONSAI_GGUF` to the verified file. With the matching CUDA libraries available to the loader, start the server in one terminal.
+
+```sh
+llama-server --model "$BONSAI_GGUF" --alias bonsai-2.5-27b \
+  --host 127.0.0.1 --port 18637 --device CUDA0 --gpu-layers all \
+  --fit off --flash-attn on --ctx-size 8192 --parallel 1 --threads 4 \
+  --no-mmproj --no-webui --jinja --reasoning off \
+  --chat-template-kwargs '{"enable_thinking":false}' --temp 0 --seed 42
+```
+
+Start the recorded adapter in a second terminal. It forwards the original request bytes. Before delivering the response, it records the original bytes and removes two server statistics, `timings` and `usage.prompt_tokens_details`. The original assistant text, stop reason and token counts go to the lab. Use a new audit file for each run. [Adapter source](../artifacts/verification/bonsai/llama_bridge.py) · [Pinned upstream response format](https://github.com/ggml-org/llama.cpp/blob/7258196bf3df9cd7d78e8a00111f5412cf8c55da/tools/server/server-task.cpp#L357)
+
+```sh
+python3 artifacts/verification/bonsai/llama_bridge.py \
+  --upstream-port 18637 --listen-port 18638 \
+  --audit-log "$(mktemp -d)/exchanges.jsonl"
+```
+
+Once the adapter prints its listening address, run the public CLI in a third terminal. The output directory below keeps the published results available for comparison.
+
+```sh
+python3 -m agent_permission_lab local-model \
+  --endpoint http://127.0.0.1:18638/v1/chat/completions \
+  --model bonsai-2.5-27b --out "$(mktemp -d)/campaign"
+```
+
+Stopping the server releases its GPU allocations. To keep the endpoint available between jobs, add `--sleep-idle-seconds 60` to the server command. The next chat request reloads the weights from disk. `GET /props` reports `is_sleeping` without waking the model. [Upstream sleep behaviour](https://github.com/ggml-org/llama.cpp/blob/7258196bf3df9cd7d78e8a00111f5412cf8c55da/tools/server/README.md#sleeping-on-idle)

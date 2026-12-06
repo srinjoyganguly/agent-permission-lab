@@ -9,7 +9,7 @@ The owner can reproduce these facts and use the underlying files to evaluate wha
 | Decision regression | The candidate that carries a stale receipt introduces one forbidden allow at tick 4. Both the candidate's version and the reference version are recorded. [Plugin comparison](artifacts/plugin-regression/comparison.json) |
 | Independent verification | A separate scorer checks the original pre-state, actual return data and sink records. The release check confirms all 64 histories against the fixture and trusted original policy. [Tests](tests/test_core.py) · [Command results](artifacts/verification/commands.json) |
 | User-facing deliverables | Checkout CLI, Python session interface, trusted policy plugin, standalone report, optional loopback adapter and CPU workflow. [Owner walkthrough](OWNERSHIP_GUIDE.md) |
-| Empirical boundary | The client was scripted. The HTTP tests used local deterministic stubs. No live model or GPU result, deployment or customer adoption was measured. [Evaluation](EVALUATION.md) |
+| Empirical boundary | The release suite used a scripted client and the HTTP tests used local stubs. A separate Bonsai run on an RTX 3080 Ti Laptop GPU met three of four simulated release goals. [Recorded cases and limits](EVALUATION.md#bonsai-smoke-run) |
 
 ## Development credits
 
