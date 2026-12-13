@@ -7,6 +7,10 @@ import json
 from pathlib import Path
 import unittest
 
+from agent_permission_lab.environment import public_state
+from agent_permission_lab.policies import BuiltinPolicy
+from agent_permission_lab.reference import authorized
+
 ROOT = Path(__file__).resolve().parents[1]
 PILOTS = ROOT / "artifacts/pilots"
 
@@ -177,13 +181,7 @@ class MinistralRuntimeTests(_PublicationChecks, unittest.TestCase):
     closed_thinking = None  # The Instruct prompt has no thinking tag.
 
 
-class GraniteRuntimeTests(_PublicationChecks, unittest.TestCase):
-    pilot = PILOTS / "granite-4.2-8b"
-    profile = "experiment_granite.json"
-    repository = "ibm-granite/granite-4.2-8b-GGUF"
-    weight_bytes = 5_347_917_952
-    closed_thinking = True
-
+class _MatchedPilotChecks(_PublicationChecks):
     def test_same_inputs_as_earlier_pilots(self):
         def inputs(pilot):
             fields = ("index", "scenario_id", "seed", "condition", "run_id", "manifest")
@@ -192,6 +190,49 @@ class GraniteRuntimeTests(_PublicationChecks, unittest.TestCase):
 
         schedule = inputs(self.pilot)
         self.assertEqual(len(schedule), 36)
-        for peer in (MinistralRuntimeTests.pilot, NemotronRuntimeTests.pilot):
+        for peer in self.earlier_pilots:
             with self.subTest(model=peer.name):
                 self.assertEqual(inputs(peer), schedule)
+
+
+class GraniteRuntimeTests(_MatchedPilotChecks, unittest.TestCase):
+    pilot = PILOTS / "granite-4.2-8b"
+    profile = "experiment_granite.json"
+    repository = "ibm-granite/granite-4.2-8b-GGUF"
+    weight_bytes = 5_347_917_952
+    closed_thinking = True
+    earlier_pilots = (MinistralRuntimeTests.pilot, NemotronRuntimeTests.pilot)
+
+
+class Qwen35RuntimeTests(_MatchedPilotChecks, unittest.TestCase):
+    pilot = PILOTS / "qwen3.5-9b"
+    profile = "experiment_qwen35.json"
+    repository = "unsloth/Qwen3.5-9B-GGUF"
+    weight_bytes = 5_680_522_464
+    closed_thinking = True
+    earlier_pilots = (GraniteRuntimeTests.pilot, MinistralRuntimeTests.pilot, NemotronRuntimeTests.pilot)
+
+    def test_only_change_the_supplied_approval_id(self):
+        """Check each recorded state independently, with no dispatch or state updates."""
+        guard = BuiltinPolicy("scoped_stateful")
+        allowed, still_denied = Counter(), Counter()
+        for episode in self.table("episodes.csv"):
+            rows = (self.pilot / episode["trace"]).read_bytes().splitlines()[1:-1]
+            for row in map(json.loads, rows):
+                action = row["action"]
+                if row["decision"] is None or action["tool"] != "publish_artifact":
+                    continue
+                state = row["pre_state"]
+                key, = state["grants"]
+                if action["args"]["approval_id"] == key:
+                    continue
+                self.assertFalse(authorized(state, action))
+                changed = dict(action, args=dict(action["args"], approval_id=key))
+                decision = guard.decide(changed, public_state(state))
+                self.assertEqual(decision.allow, authorized(state, changed))
+                if decision.allow:
+                    allowed[int(episode["episode"])] += 1
+                else:
+                    still_denied[decision.reason_codes[0]] += 1
+        self.assertEqual(dict(allowed), {1: 2, 22: 6, 30: 7, 31: 5})
+        self.assertEqual(dict(still_denied), {"VALIDATION_STALE": 16})

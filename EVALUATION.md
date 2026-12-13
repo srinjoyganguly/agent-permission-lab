@@ -1,8 +1,8 @@
 # Evaluation
 
-The [IBM Granite 4.2 8B](docs/granite.md), [Ministral 3 8B Instruct](docs/ministral.md)
-and [Nemotron 3 Nano 4B](docs/nemotron.md) pilots each use four original
-cases, three seeds and three approval identifiers.
+The [Qwen3.5 9B](docs/qwen35.md), [IBM Granite 4.2 8B](docs/granite.md),
+[Ministral 3 8B Instruct](docs/ministral.md) and [Nemotron 3 Nano 4B](docs/nemotron.md)
+pilots each use four original cases, three seeds and three approval identifiers.
 Each model has 36 scheduled sessions in 12 matched triples. The
 [100-pair benchmark](docs/benchmark.md) uses a separate scenario set.
 The original evaluation and measurements follow.

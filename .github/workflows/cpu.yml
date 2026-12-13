@@ -49,6 +49,7 @@ jobs:
           verify_pilot nemotron-3-nano-4b nemotron
           verify_pilot ministral-3-8b-instruct ministral
           verify_pilot granite-4.2-8b granite
+          verify_pilot qwen3.5-9b qwen35
       - name: Replay published model campaigns
         shell: bash
         run: |
