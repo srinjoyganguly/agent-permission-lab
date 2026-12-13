@@ -140,6 +140,42 @@ python3 -m agent_permission_lab local-model \
   --model inkling-2-mini --continue-on-case-error --out "$(mktemp -d)/campaign"
 ```
 
+### Repeat the Inkling response experiments
+
+For the parser-only run, add `--response-mode compatible` to the client command above. The second run uses that same client and starts generation on Inkling's public text channel. The template adds two control tokens. The model supplies every character of the action, including the tool name and its arguments.
+
+With the original Inkling server running on port 18637, run this in a fresh working directory. It checks the original template against the recorded SHA-256 and writes the modified template.
+
+```sh
+python3 - <<'PY'
+import hashlib
+import http.client
+import json
+
+server = http.client.HTTPConnection("127.0.0.1", 18637, timeout=10)
+server.request("GET", "/props")
+template = json.loads(server.getresponse().read())["chat_template"].encode()
+server.close()
+if hashlib.sha256(template).hexdigest() != "a04653367fbabaf38e91c426b8572ec18b1342dee6675caa8ce9564b6877da94":
+    raise SystemExit("Different Inkling template")
+with open("public.jinja", "xb") as output:
+    output.write(template + b"{%- if add_generation_prompt %}<|message_model|><|content_text|>{%- endif %}")
+PY
+```
+
+Stop the original server. Restart it with the same flags plus `--chat-template-file public.jinja` from that directory. Run the adapter with a new audit log and use the compatible client with a fresh output directory. The neutral readiness prompt gained exactly the two channel markers. [Recorded template and server settings](../artifacts/verification/inkling-2-mini-public/run.json)
+
+The two published runs can also be verified offline. Each command checks the saved requests and response fields against the original guard and traces. A verification exit of zero means the recorded outcome was reproduced, including any failed or incomplete cases.
+
+```sh
+for run in inkling-2-mini-compatible inkling-2-mini-public
+do
+  python3 scripts/verify_model_campaign.py --model inkling-2-mini \
+    --run-dir "artifacts/model-runs/$run" \
+    --receipts "artifacts/verification/$run/receipts.jsonl.gz"
+done
+```
+
 ## Run Qwen again
 
 Download both UD-Q4_K_M shards into the same directory and check each one against its size and SHA-256 in the run record. Set `QWEN_FIRST_SHARD` to the path of shard 00001. llama.cpp opens shard 00002 automatically. The original run used eight CPU threads, put the routed experts from the first 28 layers in system memory and read rows of the n-gram embedding table on demand. The flags below reproduce that placement. [Model files and server settings](../artifacts/verification/qwen4-35b-a3b/run.json)

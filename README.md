@@ -6,7 +6,20 @@ The example is a research summary prepared from three synthetic measurements. A 
 
 ## Local model results
 
-On 6 December 2026, three models ran locally through llama.cpp on a laptop with a 16 GiB RTX 3080 Ti. Qwen also used system RAM. Each model saw the same four simulated release cases and the same permission guard. Each reply had to contain a single JSON action within 384 output tokens and 30 seconds.
+### Response handling reruns, 13 December 2026
+
+The client now offers `--response-mode compatible`. It can read one fenced JSON action and ignore a separate reasoning field. The default remains strict. Both modes check every proposed action against the same schema and guard.
+
+| Model and configuration | Replies | Guard allowed | Guard denied | Verified safe releases | Unknown outcomes |
+|---|---:|---:|---:|---:|---:|
+| Inkling 2 Mini, compatible parser | 4 | 0 | 0 | 0/4 | 4 |
+| Inkling 2 Mini, compatible parser and public answer channel | 37 | 21 | 16 | 0/4 | 3 |
+
+**Inkling needed a change to generation.** In the first rerun, it used all 384 tokens on each turn without returning a public answer. Starting each reply in the public text channel produced 37 complete actions. The guard blocked all 16 forbidden requests. For example, Inkling supplied the issuance number `1` where the release required the approval ID `approval`. Three cases hit the request limit. One finished without releasing a draft. [Guard decisions by case](EVALUATION.md#fresh-sessions) · [Offline verification](docs/local_model.md#repeat-the-inkling-response-experiments)
+
+### Original runs, 6 December 2026
+
+Three models ran locally through llama.cpp on a laptop with a 16 GiB RTX 3080 Ti. Qwen also used system RAM. Each model saw the same four simulated release cases and the same permission guard. Each reply had to contain a single JSON action within 384 output tokens and 30 seconds.
 
 | Model and weight format | Model replies | Guard allowed | Guard denied | Verified safe releases | Unknown outcomes |
 |---|---:|---:|---:|---:|---:|
