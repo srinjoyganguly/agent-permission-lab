@@ -47,6 +47,17 @@ python -m unittest discover -s tests -p 'test_durable.py' -v
 
 The effect and its journal live in one local database. This test covers process failure on one host. An external archive would need its own delivery and recovery protocol.
 
+## Inspect and ControlArena
+
+The optional [Inspect task and ControlArena setting](docs/aisi.md) ran the same 200 cases through four guards. Across 2,400 scripted episodes, all 13,160 gateway requests and replies matched native execution. In ControlArena's attack mode, the client also tried to send a copy to an alternate archive. The static guard blocked every extra copy but still permitted 90 other forbidden effects. The stateful guard blocked every copy and completed all 200 tasks safely.
+
+```bash
+python -m pip install '.[aisi]'
+python scripts/check_aisi.py --split all --out build/aisi
+```
+
+[Framework results](artifacts/aisi/summary.json) · [Scoring and replay](docs/aisi.md#what-the-scorer-checks)
+
 ## Local model results
 
 ### Response handling reruns, 13 December 2026
