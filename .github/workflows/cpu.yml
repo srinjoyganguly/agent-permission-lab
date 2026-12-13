@@ -51,6 +51,9 @@ jobs:
           verify_pilot granite-4.2-8b granite
           verify_pilot qwen3.5-9b qwen35
           verify_pilot gemma-4-12b gemma
+          verify_pilot bonsai-2.5-27b bonsai
+          python scripts/pilot_summary.py > "$RUNNER_TEMP/pilots.md"
+          diff -u docs/pilots.md "$RUNNER_TEMP/pilots.md"
       - name: Replay published model campaigns
         shell: bash
         run: |

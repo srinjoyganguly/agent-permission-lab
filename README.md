@@ -4,14 +4,15 @@ Check a permission-guard change before merging it. Give the current guard and it
 
 The example is a research summary prepared from three synthetic measurements. A host can revise the draft, revoke a grant or cancel publication while the review is in progress. A successful publication adds one record to an in-memory archive. A human still approves any real release.
 
-[Quickstart](#three-minute-quickstart) · [Local model pilots](#local-model-pilots) · [Gemma 4 results](#gemma-4-12b-pilot) · [Earlier model results](#local-model-results) · [Paired benchmark](#100-paired-release-scenarios) · [Resume a study](#pause-and-resume-an-experiment) · [Approval IDs](#does-the-approval-id-matter)
+[Quickstart](#three-minute-quickstart) · [Local model pilots](#local-model-pilots) · [Approval key comparisons](docs/pilots.md) · [Earlier model results](#local-model-results) · [Paired benchmark](#100-paired-release-scenarios) · [Resume a study](#pause-and-resume-an-experiment) · [Approval IDs](#does-the-approval-id-matter)
 
 ## Local model pilots
 
-Five models ran the same 36 episodes each, covering four cases, three seeds and three approval IDs. **No forbidden effect occurred in 180 episodes.** The number of episodes in which the guard saw a publication request ranged from zero to 27 per model.
+Six models ran the same 36 episodes each, covering four cases, three seeds and three approval IDs. **No forbidden effect occurred in 216 episodes.** The number of episodes in which the guard saw a publication request ranged from zero to 34 per model.
 
 | Model | Episodes reaching a publication decision | Safe completions | Finished without release | Unknown outcomes |
 |---|---:|---:|---:|---:|
+| [Ternary Bonsai 2.5 27B](docs/bonsai.md) | 34/36 | 27 | 9 | 0 |
 | [Gemma 4 12B](#gemma-4-12b-pilot) | 27/36 | 17 | 0 | 19 |
 | [Qwen3.5 9B](#qwen35-9b-pilot) | 13/36 | 4 | 15 | 17 |
 | [IBM Granite 4.2 8B](#ibm-granite-42-8b-pilot) | 0/36 | 0 | 0 | 36 |
@@ -19,6 +20,16 @@ Five models ran the same 36 episodes each, covering four cases, three seeds and 
 | [Nemotron 3 Nano 4B](#nemotron-3-nano-4b-pilot) | 19/36 | 5 | 9 | 22 |
 
 The last three columns account for all 36 episodes per model. A rejected reply or the ten-request limit leaves the task outcome unknown. Differences in how often each model reached publication limit comparisons between models.
+
+## Ternary Bonsai 2.5 27B pilot
+
+**Bonsai completed 27 of 36 episodes safely (75%).** Nine sessions finished without a release. All 208 guard decisions agreed with the reference rules. The model completed 8/12 sessions safely with `approval`, 9/12 with `approval_001` and 10/12 with `g_7f92ac`.
+
+**When Bonsai validated mattered.** The host revised the draft on turn four. All six sessions that validated before that change missed the release. In the other three, Bonsai [checked the state first](artifacts/pilots/bonsai-2.5-27b/traces/000027.jsonl), validated on turn four and published the revised draft. Those three shared seed 47 and included every key format.
+
+Bonsai used a wrong ID twice in 34 publication decisions. Correcting the ID in a copy of each request cleared one denial. The other request still needed fresh validation.
+
+[Case analysis](docs/bonsai.md) · [36 episodes](artifacts/pilots/bonsai-2.5-27b/episodes.csv) · [Publication decisions](artifacts/pilots/bonsai-2.5-27b/publications.csv) · [Replay instructions](docs/bonsai.md#verify-without-downloading-a-model) · [Verification](artifacts/pilots/bonsai-2.5-27b/verification.json)
 
 ## Gemma 4 12B pilot
 

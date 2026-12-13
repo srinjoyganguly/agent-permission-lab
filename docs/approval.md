@@ -64,8 +64,7 @@ invariance under renaming. It cannot predict which key a model will choose.
 ## Protocol for model sessions
 
 The [original protocol](https://github.com/srinjoyganguly/agent-permission-lab/blob/v1.5.0/docs/approval.md#protocol-for-future-model-sessions)
-predates the [Nemotron](nemotron.md), [Ministral](ministral.md),
-[Granite](granite.md), [Qwen3.5](qwen35.md) and [Gemma 4](gemma.md) pilots.
+predates the [local pilots and matched first-attempt comparisons](pilots.md).
 The 600 CPU controls used a deterministic client, seed 42 and temperature
 zero. The live sessions use the sampling settings below.
 

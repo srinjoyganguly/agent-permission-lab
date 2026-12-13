@@ -1,9 +1,8 @@
 # Evaluation
 
-The [Gemma 4 12B](docs/gemma.md), [Qwen3.5 9B](docs/qwen35.md),
-[IBM Granite 4.2 8B](docs/granite.md),
-[Ministral 3 8B Instruct](docs/ministral.md) and [Nemotron 3 Nano 4B](docs/nemotron.md)
-pilots each use four original cases, three seeds and three approval identifiers.
+The [local model pilots](docs/pilots.md) each use four original cases,
+three seeds and three approval identifiers. The comparison links to each
+model's report and distinguishes first attempts from repeated requests.
 Each model has 36 scheduled sessions in 12 matched triples. The
 [100-pair benchmark](docs/benchmark.md) uses a separate scenario set.
 The original evaluation and measurements follow.

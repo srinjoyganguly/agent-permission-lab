@@ -322,3 +322,12 @@ class GemmaRuntimeTests(_MatchedPilotChecks, unittest.TestCase):
         self.assertEqual(allowed, {1: 2, 2: 3, 11: 1, 19: 1, 21: 2, 22: 3,
                                    23: 1, 25: 2, 27: 3, 29: 6, 30: 1, 31: 1})
         self.assertEqual(still_denied, {"VALIDATION_STALE": 14})
+
+
+class BonsaiRuntimeTests(_MatchedPilotChecks, unittest.TestCase):
+    pilot = PILOTS / "bonsai-2.5-27b"
+    profile = "experiment_bonsai.json"
+    repository = "prism-ml/Ternary-Bonsai-2.5-27B-GGUF"
+    weight_bytes = 7_673_194_848
+    closed_thinking = True
+    earlier_pilots = (GemmaRuntimeTests.pilot, *GemmaRuntimeTests.earlier_pilots)

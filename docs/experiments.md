@@ -66,7 +66,7 @@ These optional smoke profiles use recorded weight hashes. Each schedules 36 epis
 | [IBM Granite 4.2 8B](../examples/experiment_granite.json) | One [IBM Q4_K_M weight file](granite.md#reproduce-the-pilot) |
 | [Ministral 3 8B Instruct](../examples/experiment_ministral.json) | One [Mistral Q4_K_M weight file](ministral.md#reproduce-the-pilot) |
 | [Nemotron 3 Nano 4B](../examples/experiment_nemotron.json) | One [NVIDIA Q4_K_M weight file](nemotron.md#reproduce-the-pilot) |
-| [Bonsai](../examples/experiment_bonsai.json) | One Q2_0 weight file |
+| [Bonsai](../examples/experiment_bonsai.json) | One [Q2_0 weight file](bonsai.md#reproduce-the-pilot) |
 | [Inkling](../examples/experiment_inkling.json) | IQ3_S and the pinned [public.jinja template](local_model.md#repeat-the-inkling-response-experiments) in the same directory |
 | [Qwen4-35B-A3B](../examples/experiment_qwen.json) | Both UD-Q4_K_M shards in order, with the recorded [CPU placement options](local_model.md#run-qwen-again) |
 

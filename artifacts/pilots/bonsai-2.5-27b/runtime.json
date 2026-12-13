@@ -1,0 +1,117 @@
+{
+  "schema": "pilot-runtime-v1",
+  "lab_revision": "a721e7d4756ff60856938b9f3ac1e2f07409c439",
+  "study_sha256": "61dca3aab47862e6d12381baefca0d878d2d67e23185e6ae1b0acdb20b18407d",
+  "history_sha256": "4d2d4fb6e7924484bea2681a745f3cbf3dc0554cec632f1df213aaf520999691",
+  "start_utc": "2026-12-13T13:08:50.354487+00:00",
+  "end_utc": "2026-12-13T13:24:22.191275+00:00",
+  "session_elapsed_seconds": 931.836817,
+  "episode_elapsed_seconds": 922.246427,
+  "model": {
+    "repository": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+    "revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+    "sha256_verified_before_and_after": true,
+    "weight": {
+      "name": "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+      "sha256": "84496171ca79d4d33fb45612a2afd8303ec494baf916281023b7dc9cb3b3b9fa",
+      "bytes": 7673194848
+    }
+  },
+  "server": {
+    "build": "b13023-7258196bf",
+    "slots": 1,
+    "alias": "bonsai-2.5-27b",
+    "ctx_size": 8192,
+    "chat_template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+    "gpu_device_open": true,
+    "cuda_backend_mapped": true,
+    "runtime_files_sha256": {
+      "llama-server": "64b624651cdfdff29b73b582f047b108af287096e02d0c67d2528b26a442a30f",
+      "libllama-server-impl.so": "0f14dc89b75d42fdb2cd617f49382c62b4fe638e10c91838e5e784e9e16d265a",
+      "libllama.so": "eea323d16c8acec2d8fde957b41ffdca7ac89212ab39caa09de7a2ec68f823ce",
+      "libllama-common.so": "c757e743485e965ce405d0c1af32ec6fca8b8362885fb16aeb8efd52b9ec4d50",
+      "libggml-cuda.so": "6e66224a03e3a3cd89904f40eaef244bc5d479b5c337dc200348e5f2eadc74e2"
+    },
+    "gpu_layers": "65/65",
+    "cuda_model_buffer_mib": 6966.11,
+    "cpu_mapped_model_buffer_mib": 341.02,
+    "cpu_mapped_buffers_mib": [
+      341.02
+    ],
+    "environment": {
+      "LLAMA_ARG_CORS_ORIGINS": "localhost",
+      "LLAMA_ARG_LOG_VERBOSITY": "4"
+    },
+    "sampler_observed": {
+      "temperature": 0.6,
+      "top_k": 20,
+      "top_p": 0.95,
+      "min_p": 0.05
+    },
+    "tokenizer": {
+      "control_type_override_ids": [],
+      "end_of_generation_ids": [
+        248044,
+        248046,
+        248063,
+        248064,
+        248065
+      ]
+    }
+  },
+  "hardware": {
+    "device": "NVIDIA GeForce RTX 3080 Ti Laptop GPU",
+    "driver": "621.47",
+    "compute_capability": "8.6",
+    "vram_mib": 16384
+  },
+  "samples": {
+    "source": "nvidia-smi whole board, WSL /proc/meminfo and server RSS",
+    "interval_seconds": 1,
+    "count": 934,
+    "before_used_mib": 2934,
+    "peak_used_mib": 11811,
+    "after_used_mib": 2901
+  },
+  "neutral_probe_excluded": {
+    "utc": "2026-12-13T13:08:44.948728+00:00",
+    "build": "b13023-7258196bf",
+    "model": "bonsai-2.5-27b",
+    "metadata": {
+      "vocab_type": 2,
+      "n_vocab": 248320,
+      "n_ctx": 8192,
+      "n_ctx_train": 262144,
+      "n_embd": 5120,
+      "n_params": 26895998464,
+      "size": 7662073856,
+      "ftype": "Q2_0"
+    },
+    "context": 8192,
+    "slots": 1,
+    "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+    "template_closed_thinking": true,
+    "neutral_prompt_sha256": "82a09547e5f6efd96a8edd6d7ba758e0ffac653ac055c519b6e6bbdfe6a4b6de",
+    "gpu_device_open": true,
+    "cuda_backend_mapped": true,
+    "neutral_json_ok": true,
+    "finish_reason": "stop",
+    "nonempty_reasoning": false,
+    "usage": {
+      "completion_tokens": 6,
+      "prompt_tokens": 32,
+      "total_tokens": 38
+    }
+  },
+  "server_counts": {
+    "requests": 208,
+    "matching_client_usage": 208,
+    "prompt_tokens": 224036,
+    "generated_tokens": 8481,
+    "context_truncations": 0
+  },
+  "files_sha256": {
+    "memory.csv": "64b609eea835940e32c0b2a7a7fb328a90c0bc4e3a78de28a8443b352dc4e921",
+    "server-timings.csv": "4d76379a7f5417b53393685e476254da88441b35cb040b827fe2af077356213c"
+  }
+}
