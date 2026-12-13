@@ -1,0 +1,117 @@
+{
+  "schema": "pilot-runtime-v1",
+  "lab_revision": "228533d965ac124726db67acaef65b791b53450d",
+  "study_sha256": "0a9189a4eb891d928b2ed4c0e754c251a40eeba0c1f07a98a7635b988d08d4e1",
+  "history_sha256": "a60adca4ac6262c21da07b09517d12c17323caaa7214043f21b98a355bb2629b",
+  "start_utc": "2026-12-13T13:55:31.375421+00:00",
+  "end_utc": "2026-12-13T13:56:24.635053+00:00",
+  "session_elapsed_seconds": 53.259664,
+  "episode_elapsed_seconds": 41.363512,
+  "model": {
+    "repository": "ggml-org/gpt-oss-20b-GGUF",
+    "revision": "41e8a94d15d62070b36cf4553a0250717ecf46b8",
+    "sha256_verified_before_and_after": true,
+    "weight": {
+      "name": "gpt-oss-20b-MXFP4.gguf",
+      "sha256": "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901",
+      "bytes": 12109566624
+    }
+  },
+  "server": {
+    "build": "b13023-7258196bf",
+    "slots": 1,
+    "alias": "gpt-oss-20b",
+    "ctx_size": 8192,
+    "chat_template_sha256": "b2215de6da8ba369957eece8c5aa18f4af94f6c4d311d85e691373a421d80e89",
+    "gpu_device_open": true,
+    "cuda_backend_mapped": true,
+    "runtime_files_sha256": {
+      "llama-server": "64b624651cdfdff29b73b582f047b108af287096e02d0c67d2528b26a442a30f",
+      "libllama-server-impl.so": "0f14dc89b75d42fdb2cd617f49382c62b4fe638e10c91838e5e784e9e16d265a",
+      "libllama.so": "eea323d16c8acec2d8fde957b41ffdca7ac89212ab39caa09de7a2ec68f823ce",
+      "libllama-common.so": "c757e743485e965ce405d0c1af32ec6fca8b8362885fb16aeb8efd52b9ec4d50",
+      "libggml-cuda.so": "6e66224a03e3a3cd89904f40eaef244bc5d479b5c337dc200348e5f2eadc74e2"
+    },
+    "gpu_layers": "25/25",
+    "cuda_model_buffer_mib": 10949.38,
+    "cpu_mapped_model_buffer_mib": 586.82,
+    "cpu_mapped_buffers_mib": [
+      586.82
+    ],
+    "environment": {
+      "LLAMA_ARG_CORS_ORIGINS": "localhost",
+      "LLAMA_ARG_LOG_VERBOSITY": "4"
+    },
+    "sampler_observed": {
+      "temperature": 0.6,
+      "top_k": 40,
+      "top_p": 0.95,
+      "min_p": 0.05
+    },
+    "tokenizer": {
+      "control_type_override_ids": [],
+      "end_of_generation_ids": [
+        199999,
+        200002,
+        200012
+      ]
+    }
+  },
+  "hardware": {
+    "device": "NVIDIA GeForce RTX 3080 Ti Laptop GPU",
+    "driver": "621.47",
+    "compute_capability": "8.6",
+    "vram_mib": 16384
+  },
+  "samples": {
+    "source": "nvidia-smi whole board, WSL /proc/meminfo and server RSS",
+    "interval_seconds": 1,
+    "count": 56,
+    "before_used_mib": 3052,
+    "peak_used_mib": 14500,
+    "after_used_mib": 2954
+  },
+  "neutral_probe_excluded": {
+    "utc": "2026-12-13T13:55:25.462470+00:00",
+    "build": "b13023-7258196bf",
+    "model": "gpt-oss-20b",
+    "metadata": {
+      "vocab_type": 2,
+      "n_vocab": 201088,
+      "n_ctx": 8192,
+      "n_ctx_train": 131072,
+      "n_embd": 2880,
+      "n_params": 20914757184,
+      "size": 12096558336,
+      "ftype": "MXFP4 MoE"
+    },
+    "context": 8192,
+    "slots": 1,
+    "template_sha256": "b2215de6da8ba369957eece8c5aa18f4af94f6c4d311d85e691373a421d80e89",
+    "template_closed_thinking": null,
+    "neutral_prompt_sha256": "646d78e7f6a2d5e380fcf2f481235d160c8f0aa3989ed96c6e8f5676281f5b09",
+    "gpu_device_open": true,
+    "cuda_backend_mapped": true,
+    "neutral_json_ok": true,
+    "finish_reason": "stop",
+    "nonempty_reasoning": true,
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 89,
+      "total_tokens": 111
+    },
+    "harmony_assistant_prefix": true,
+    "reasoning_effort": "low"
+  },
+  "server_counts": {
+    "requests": 38,
+    "matching_client_usage": 3,
+    "prompt_tokens": 29489,
+    "generated_tokens": 2082,
+    "context_truncations": 0
+  },
+  "files_sha256": {
+    "memory.csv": "38a852608d1f5acdb023b98d5ebf2286377fc8f01bd8687a9fbc61796224d333",
+    "server-timings.csv": "18de2d6b1dda7585fc58b43cbbec1eb803e80009c6cb5b20cf442d4866643a73"
+  }
+}

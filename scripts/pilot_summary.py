@@ -21,6 +21,7 @@ PROFILES = {
     "gemma": "Gemma 4 12B",
     "bonsai": "Ternary Bonsai 2.5 27B",
     "inkling": "Inkling 2 Mini",
+    "gptoss": "gpt-oss-20b",
 }
 
 

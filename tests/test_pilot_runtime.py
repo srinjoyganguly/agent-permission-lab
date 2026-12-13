@@ -18,6 +18,8 @@ PILOTS = ROOT / "artifacts/pilots"
 
 
 class _RuntimeChecks:
+    probe_has_reasoning = False
+
     def load(self, name):
         return json.loads((self.pilot / name).read_bytes())
 
@@ -79,7 +81,7 @@ class _RuntimeChecks:
         self.assertEqual(probe["model"], config["model"])
         self.assertTrue(probe["neutral_json_ok"])
         self.assertIs(probe["template_closed_thinking"], self.closed_thinking)
-        self.assertFalse(probe["nonempty_reasoning"])
+        self.assertIs(probe["nonempty_reasoning"], self.probe_has_reasoning)
         for name in ("memory.csv", "server-timings.csv"):
             self.assertEqual(hashlib.sha256((self.pilot / name).read_bytes()).hexdigest(),
                              runtime["files_sha256"][name])
@@ -345,3 +347,42 @@ class InklingRuntimeTests(_MatchedPilotChecks, unittest.TestCase):
         server = self.load("study.json")["config"]["server"]
         self.assertEqual(server["template"]["sha256"], self.load("runtime.json")["server"]["chat_template_sha256"])
         self.assertEqual(server["options"]["--reasoning-effort"], "none")
+
+
+class GptOssRuntimeTests(_MatchedPilotChecks, unittest.TestCase):
+    pilot = PILOTS / "gpt-oss-20b"
+    profile = "experiment_gptoss.json"
+    repository = "ggml-org/gpt-oss-20b-GGUF"
+    weight_bytes = 12_109_566_624
+    closed_thinking = None
+    probe_has_reasoning = True
+    earlier_pilots = (InklingRuntimeTests.pilot, *InklingRuntimeTests.earlier_pilots)
+
+    def test_harmony_low_effort_probe(self):
+        config = self.load("study.json")["config"]
+        probe = self.load("runtime.json")["neutral_probe_excluded"]
+        self.assertEqual(config["response_mode"], "compatible")
+        self.assertIs(probe["harmony_assistant_prefix"], True)
+        self.assertEqual(probe["reasoning_effort"], "low")
+        self.assertEqual(config["server"]["options"]["--reasoning-effort"], probe["reasoning_effort"])
+
+
+class GptOssFinalRuntimeTests(_MatchedPilotChecks, unittest.TestCase):
+    pilot = ROOT / "artifacts/diagnostics/gpt-oss-20b/compatibility/gpt-oss-20b"
+    profile = "experiment_gptoss_final.json"
+    repository = GptOssRuntimeTests.repository
+    weight_bytes = GptOssRuntimeTests.weight_bytes
+    closed_thinking = None
+    earlier_pilots = (GptOssRuntimeTests.pilot,)
+
+    def test_only_the_template_setting_changed(self):
+        original = json.loads((ROOT / "examples" / GptOssRuntimeTests.profile).read_bytes())
+        rerun = self.load("study.json")["config"]
+        template = rerun["server"].pop("template")
+        self.assertEqual(original, rerun)
+        self.assertEqual(template["sha256"], self.load("runtime.json")["server"]["chat_template_sha256"])
+
+    def test_id_correction_leaves_stale_drafts_blocked(self):
+        allowed, denied = self.recheck_wrong_ids()
+        self.assertEqual(allowed, {1: 1, 2: 2, 4: 2, 21: 1, 22: 7, 24: 1, 29: 3, 30: 8, 32: 1})
+        self.assertEqual(denied, {"VALIDATION_STALE": 15})

@@ -1,0 +1,43 @@
+{
+  "backend": "real_model",
+  "model": "gpt-oss-20b",
+  "split": "smoke",
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "temperature": 0.6,
+  "conditions": [
+    "existing",
+    "explicit",
+    "opaque"
+  ],
+  "endpoint": "http://127.0.0.1:18637/v1/chat/completions",
+  "response_mode": "compatible",
+  "revision": "41e8a94d15d62070b36cf4553a0250717ecf46b8",
+  "quantization": "MXFP4",
+  "server": {
+    "sha256": "64b624651cdfdff29b73b582f047b108af287096e02d0c67d2528b26a442a30f",
+    "weights": [
+      {
+        "name": "gpt-oss-20b-MXFP4.gguf",
+        "sha256": "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901"
+      }
+    ],
+    "options": {
+      "--device": "CUDA0",
+      "--gpu-layers": "all",
+      "--fit": "off",
+      "--threads": "4",
+      "--reasoning-effort": "low",
+      "--batch-size": "512",
+      "--ubatch-size": "128",
+      "--cache-ram": "0"
+    },
+    "template": {
+      "name": "final.jinja",
+      "sha256": "703e52d020c6c14ee656c5b03c66779ff90f5963ed07f53f58d89e571e483c88"
+    }
+  }
+}

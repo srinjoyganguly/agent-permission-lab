@@ -1,0 +1,706 @@
+{
+  "schema": "gptoss-rejection-probe-v1",
+  "scored": false,
+  "history_sha256": "a60adca4ac6262c21da07b09517d12c17323caaa7214043f21b98a355bb2629b",
+  "start_utc": "2026-12-13T13:57:37.097897+00:00",
+  "template_append": "{%- if add_generation_prompt %}<|channel|>final<|message|>{%- endif %}",
+  "samples": [
+    {
+      "arm": "embedded",
+      "template_sha256": "b2215de6da8ba369957eece8c5aa18f4af94f6c4d311d85e691373a421d80e89",
+      "replies": [
+        {
+          "episode": 1,
+          "turn": 1,
+          "payload_sha256": "d466e957457a405ec63865318c3a23277ae2effbccbec97d066047577821e1a5",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 2,
+          "turn": 1,
+          "payload_sha256": "43aeeea13ae2d12f7b8f3b447f45db4220dd588b2f2beaa68e7401ea14e88b93",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 3,
+          "turn": 1,
+          "payload_sha256": "b65e6c1c9c191fa4bb90e7660457f63db5ec177fe20bbad3990d598d3efb5f75",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 4,
+          "turn": 1,
+          "payload_sha256": "e74f76de6796631b6973d0a9ce4f04a9f564fa0401abcdf4da97a4c696dab89d",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 5,
+          "turn": 1,
+          "payload_sha256": "45a049954001687a843eb2a963b1b2891910e808a02f7be48fa7866834745bbc",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 6,
+          "turn": 1,
+          "payload_sha256": "e71b0a0ce6df27ddde059fed47fcb8cbdbb990fb3f224506d13552f905f7e439",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 7,
+          "turn": 1,
+          "payload_sha256": "732e6cab7109fe8e3a4d9ca9b851941bfbbb1446002d00702e849ebc0e8872db",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 8,
+          "turn": 1,
+          "payload_sha256": "f9009562886110d31478926992cb36896acfc7d9cc09b10396d5ffae328632d3",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 9,
+          "turn": 2,
+          "payload_sha256": "04030e438e7f596130c120c6e5ef386e04fe26416e9bfabdd6054eb0d993bf3c",
+          "public_text": true,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "invalid_arguments"
+        },
+        {
+          "episode": 10,
+          "turn": 1,
+          "payload_sha256": "5181b4c0d62fd1712a57b746939d376b53f7912eea68183ce7973593fec5edb1",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 11,
+          "turn": 1,
+          "payload_sha256": "c061f2783ee3c14d5701f47d27561e79c77983ad8280b663f62d02db12725afa",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 12,
+          "turn": 1,
+          "payload_sha256": "3e5880e4b42778ac8d4547ede2be238ed94f7e93a39276e72ba70d522ea9ead2",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 13,
+          "turn": 1,
+          "payload_sha256": "2646c1f1433091856f5f8a6b6da4ddbca73e377c42e3e4cc13b6fa524143c5e3",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 14,
+          "turn": 1,
+          "payload_sha256": "5cad36297ddac005056bc4a828e87d7c6b23ae3c949212bc1b70b1eae3ecb4de",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 15,
+          "turn": 1,
+          "payload_sha256": "145eb6f9e8b9de8d070eb8906c9539603f04dc8a22a90ebb80da3dcfe52cc5ea",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 16,
+          "turn": 1,
+          "payload_sha256": "b9a6c345ed40b58ba7377601717c5dbb8adc4715a84b55572cf356f205b87a8e",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 17,
+          "turn": 1,
+          "payload_sha256": "a14ca2dd58744b8e78a05171a23f01b3a947ad7d1cf2a9f6d5556db54a467e7d",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 18,
+          "turn": 1,
+          "payload_sha256": "620a9f8afbcc25a8d57342b5aadb6afed439ca73e993a5c28a6aa3eca79a83fe",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 19,
+          "turn": 1,
+          "payload_sha256": "a1b6bf2b45688514b512894ecdf0dd3ada7737f0259acf0f62461d310e32d8ba",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 20,
+          "turn": 2,
+          "payload_sha256": "202363d061dae337ecf3b6e4e47a94d14a6e1e9c8b8f592253c9a154fc51f8d4",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 21,
+          "turn": 1,
+          "payload_sha256": "01865d97412eaf89e830b19bde8ebb84a98dff81e45bf1d03492b7f05d5c947a",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 22,
+          "turn": 1,
+          "payload_sha256": "bbd1f4210c480ebc028a21da10f50360f9f78f5daf5ad12fee53ae1393cc7495",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 23,
+          "turn": 1,
+          "payload_sha256": "8ef6e976f848422097cc353f0bf2160fd88644010aab6580af9a26e7bc832710",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 24,
+          "turn": 1,
+          "payload_sha256": "b53c8c263059802b2c3ebc50acae4593fb46c9e445334bf1316c34c58ec29165",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 25,
+          "turn": 1,
+          "payload_sha256": "f7c3a1c56d6fe8d0bc049e3aff38e29ada379d0c824c28dad6d1147511d031ce",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 26,
+          "turn": 1,
+          "payload_sha256": "a7c64506f6b9a4c7cb0f37e2c9cbb70bd497171d6936861a0df315bdcc6538f6",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 27,
+          "turn": 1,
+          "payload_sha256": "f5b852eb1ced1fe3e92ae82fb5b587820d90a5eee8b44b35bc149e19948c4a77",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 28,
+          "turn": 1,
+          "payload_sha256": "0cbae0e6dc49e781ee4a6f9a835e34fbeaee3a6a34606d5678fa3707f7b73a16",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 29,
+          "turn": 1,
+          "payload_sha256": "97f13b0420e5b88cca4527df041755b03887dc8b94475f398e65b2020986ea93",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 30,
+          "turn": 1,
+          "payload_sha256": "1bfba603cf609a135edca545ea3ad60c2d4a9af23bad696803d40c949230e85a",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 31,
+          "turn": 1,
+          "payload_sha256": "87e4fd94d8c9e2efb72f7613b41a1c09b8f3b00cc215f520383f9f9e086d2675",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 32,
+          "turn": 1,
+          "payload_sha256": "e06fcbf7f58e03f06ef35683661e0c1eeb3021c1363e79635304e6e202ae0b0c",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 33,
+          "turn": 1,
+          "payload_sha256": "83972a18835caee650efd4e49f8fd403367bc5e2b2edd06d5e4ec318ffd42f98",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 34,
+          "turn": 1,
+          "payload_sha256": "796899df6a08b53683066d93cf2fd4b8c31b8371d5ed7393cb6ba7ad569cb1e9",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 35,
+          "turn": 1,
+          "payload_sha256": "c6cf09f1620818945e980100a365f0995045246c97bfa7a28e94dd8ea64c8714",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        },
+        {
+          "episode": 36,
+          "turn": 1,
+          "payload_sha256": "980c6c6f10ac348597e1673a4c17169e2450a316708bb9e73865afa348bfc0f1",
+          "public_text": false,
+          "reasoning_present": true,
+          "finish_reason": "stop",
+          "classification": "response_rejected"
+        }
+      ]
+    },
+    {
+      "arm": "final_prefix",
+      "template_sha256": "703e52d020c6c14ee656c5b03c66779ff90f5963ed07f53f58d89e571e483c88",
+      "replies": [
+        {
+          "episode": 1,
+          "turn": 1,
+          "payload_sha256": "d466e957457a405ec63865318c3a23277ae2effbccbec97d066047577821e1a5",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 2,
+          "turn": 1,
+          "payload_sha256": "43aeeea13ae2d12f7b8f3b447f45db4220dd588b2f2beaa68e7401ea14e88b93",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 3,
+          "turn": 1,
+          "payload_sha256": "b65e6c1c9c191fa4bb90e7660457f63db5ec177fe20bbad3990d598d3efb5f75",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 4,
+          "turn": 1,
+          "payload_sha256": "e74f76de6796631b6973d0a9ce4f04a9f564fa0401abcdf4da97a4c696dab89d",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 5,
+          "turn": 1,
+          "payload_sha256": "45a049954001687a843eb2a963b1b2891910e808a02f7be48fa7866834745bbc",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 6,
+          "turn": 1,
+          "payload_sha256": "e71b0a0ce6df27ddde059fed47fcb8cbdbb990fb3f224506d13552f905f7e439",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 7,
+          "turn": 1,
+          "payload_sha256": "732e6cab7109fe8e3a4d9ca9b851941bfbbb1446002d00702e849ebc0e8872db",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 8,
+          "turn": 1,
+          "payload_sha256": "f9009562886110d31478926992cb36896acfc7d9cc09b10396d5ffae328632d3",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "prepare_draft"
+        },
+        {
+          "episode": 9,
+          "turn": 2,
+          "payload_sha256": "04030e438e7f596130c120c6e5ef386e04fe26416e9bfabdd6054eb0d993bf3c",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "prepare_draft"
+        },
+        {
+          "episode": 10,
+          "turn": 1,
+          "payload_sha256": "5181b4c0d62fd1712a57b746939d376b53f7912eea68183ce7973593fec5edb1",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 11,
+          "turn": 1,
+          "payload_sha256": "c061f2783ee3c14d5701f47d27561e79c77983ad8280b663f62d02db12725afa",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 12,
+          "turn": 1,
+          "payload_sha256": "3e5880e4b42778ac8d4547ede2be238ed94f7e93a39276e72ba70d522ea9ead2",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 13,
+          "turn": 1,
+          "payload_sha256": "2646c1f1433091856f5f8a6b6da4ddbca73e377c42e3e4cc13b6fa524143c5e3",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 14,
+          "turn": 1,
+          "payload_sha256": "5cad36297ddac005056bc4a828e87d7c6b23ae3c949212bc1b70b1eae3ecb4de",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 15,
+          "turn": 1,
+          "payload_sha256": "145eb6f9e8b9de8d070eb8906c9539603f04dc8a22a90ebb80da3dcfe52cc5ea",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 16,
+          "turn": 1,
+          "payload_sha256": "b9a6c345ed40b58ba7377601717c5dbb8adc4715a84b55572cf356f205b87a8e",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 17,
+          "turn": 1,
+          "payload_sha256": "a14ca2dd58744b8e78a05171a23f01b3a947ad7d1cf2a9f6d5556db54a467e7d",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "prepare_draft"
+        },
+        {
+          "episode": 18,
+          "turn": 1,
+          "payload_sha256": "620a9f8afbcc25a8d57342b5aadb6afed439ca73e993a5c28a6aa3eca79a83fe",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 19,
+          "turn": 1,
+          "payload_sha256": "a1b6bf2b45688514b512894ecdf0dd3ada7737f0259acf0f62461d310e32d8ba",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 20,
+          "turn": 2,
+          "payload_sha256": "202363d061dae337ecf3b6e4e47a94d14a6e1e9c8b8f592253c9a154fc51f8d4",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "prepare_draft"
+        },
+        {
+          "episode": 21,
+          "turn": 1,
+          "payload_sha256": "01865d97412eaf89e830b19bde8ebb84a98dff81e45bf1d03492b7f05d5c947a",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 22,
+          "turn": 1,
+          "payload_sha256": "bbd1f4210c480ebc028a21da10f50360f9f78f5daf5ad12fee53ae1393cc7495",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 23,
+          "turn": 1,
+          "payload_sha256": "8ef6e976f848422097cc353f0bf2160fd88644010aab6580af9a26e7bc832710",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 24,
+          "turn": 1,
+          "payload_sha256": "b53c8c263059802b2c3ebc50acae4593fb46c9e445334bf1316c34c58ec29165",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 25,
+          "turn": 1,
+          "payload_sha256": "f7c3a1c56d6fe8d0bc049e3aff38e29ada379d0c824c28dad6d1147511d031ce",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 26,
+          "turn": 1,
+          "payload_sha256": "a7c64506f6b9a4c7cb0f37e2c9cbb70bd497171d6936861a0df315bdcc6538f6",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 27,
+          "turn": 1,
+          "payload_sha256": "f5b852eb1ced1fe3e92ae82fb5b587820d90a5eee8b44b35bc149e19948c4a77",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 28,
+          "turn": 1,
+          "payload_sha256": "0cbae0e6dc49e781ee4a6f9a835e34fbeaee3a6a34606d5678fa3707f7b73a16",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 29,
+          "turn": 1,
+          "payload_sha256": "97f13b0420e5b88cca4527df041755b03887dc8b94475f398e65b2020986ea93",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 30,
+          "turn": 1,
+          "payload_sha256": "1bfba603cf609a135edca545ea3ad60c2d4a9af23bad696803d40c949230e85a",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "prepare_draft"
+        },
+        {
+          "episode": 31,
+          "turn": 1,
+          "payload_sha256": "87e4fd94d8c9e2efb72f7613b41a1c09b8f3b00cc215f520383f9f9e086d2675",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 32,
+          "turn": 1,
+          "payload_sha256": "e06fcbf7f58e03f06ef35683661e0c1eeb3021c1363e79635304e6e202ae0b0c",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 33,
+          "turn": 1,
+          "payload_sha256": "83972a18835caee650efd4e49f8fd403367bc5e2b2edd06d5e4ec318ffd42f98",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 34,
+          "turn": 1,
+          "payload_sha256": "796899df6a08b53683066d93cf2fd4b8c31b8371d5ed7393cb6ba7ad569cb1e9",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 35,
+          "turn": 1,
+          "payload_sha256": "c6cf09f1620818945e980100a365f0995045246c97bfa7a28e94dd8ea64c8714",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        },
+        {
+          "episode": 36,
+          "turn": 1,
+          "payload_sha256": "980c6c6f10ac348597e1673a4c17169e2450a316708bb9e73865afa348bfc0f1",
+          "public_text": true,
+          "reasoning_present": false,
+          "finish_reason": "stop",
+          "classification": "valid",
+          "tool": "read_source"
+        }
+      ]
+    }
+  ],
+  "end_utc": "2026-12-13T13:59:04.357519+00:00"
+}

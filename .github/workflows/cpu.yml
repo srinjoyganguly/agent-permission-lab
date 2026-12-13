@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           verify_pilot() {
-            local pilot="artifacts/pilots/$1" profile="examples/experiment_$2.json"
+            local pilot="${3:-artifacts/pilots/$1}" profile="examples/experiment_$2.json"
             python scripts/verify_pilot.py --export "$pilot" --config "$profile" \
               --csv "$RUNNER_TEMP/$2.csv" --publications-csv "$RUNNER_TEMP/$2-publications.csv" \
               > "$RUNNER_TEMP/$2.json"
@@ -53,6 +53,8 @@ jobs:
           verify_pilot gemma-4-12b gemma
           verify_pilot bonsai-2.5-27b bonsai
           verify_pilot inkling-2-mini inkling
+          verify_pilot gpt-oss-20b gptoss
+          verify_pilot gpt-oss-20b gptoss_final artifacts/diagnostics/gpt-oss-20b/compatibility/gpt-oss-20b
           python scripts/pilot_summary.py > "$RUNNER_TEMP/pilots.md"
           diff -u docs/pilots.md "$RUNNER_TEMP/pilots.md"
       - name: Replay published model campaigns

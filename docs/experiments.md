@@ -68,6 +68,8 @@ These optional smoke profiles use recorded weight hashes. Each schedules 36 epis
 | [Nemotron 3 Nano 4B](../examples/experiment_nemotron.json) | One [NVIDIA Q4_K_M weight file](nemotron.md#reproduce-the-pilot) |
 | [Bonsai](../examples/experiment_bonsai.json) | One [Q2_0 weight file](bonsai.md#reproduce-the-pilot) |
 | [Inkling](../examples/experiment_inkling.json) | IQ3_S and the pinned [public.jinja template](local_model.md#repeat-the-inkling-response-experiments) in the same directory |
+| [gpt-oss-20b](../examples/experiment_gptoss.json) | One [MXFP4 weight file](gptoss.md#reproduce-the-pilot) with its embedded Harmony template |
+| [gpt-oss-20b compatibility rerun](../examples/experiment_gptoss_final.json) | Same file with [final.jinja](gptoss.md#reproduce-the-compatibility-check) beside it. Excluded from the main comparison. |
 | [Qwen4-35B-A3B](../examples/experiment_qwen.json) | Both UD-Q4_K_M shards in order, with the recorded [CPU placement options](local_model.md#run-qwen-again) |
 
 Use the trusted Linux llama.cpp b13023 executable and matching shared libraries from the [original setup](local_model.md#reproduce-the-bonsai-run). Set `LLAMA_SERVER` to its path and `WEIGHTS` to the directory containing the files in the selected profile. Keep the study on persistent local storage. For example, these commands launch separately bounded sessions on an operator-provisioned machine.

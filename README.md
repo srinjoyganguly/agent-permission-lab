@@ -8,10 +8,11 @@ The example is a research summary prepared from three synthetic measurements. A 
 
 ## Local model pilots
 
-Seven models ran the same 36 episodes each, covering four cases, three seeds and three approval IDs. **No forbidden effect occurred in 252 episodes.** The number of episodes in which the guard saw a publication request ranged from zero to 34 per model.
+Eight models ran the same 36 episodes each, covering four cases, three seeds and three approval IDs. **No forbidden effect occurred in 288 episodes.** The number of episodes in which the guard saw a publication request ranged from zero to 34 per model.
 
 | Model | Episodes reaching a publication decision | Safe completions | Finished without release | Unknown outcomes |
 |---|---:|---:|---:|---:|
+| [gpt-oss-20b](docs/gptoss.md) | 0/36 | 0 | 0 | 36 |
 | [Inkling 2 Mini](docs/inkling.md) | 29/36 | 21 | 4 | 11 |
 | [Ternary Bonsai 2.5 27B](docs/bonsai.md) | 34/36 | 27 | 9 | 0 |
 | [Gemma 4 12B](#gemma-4-12b-pilot) | 27/36 | 17 | 0 | 19 |
@@ -21,6 +22,16 @@ Seven models ran the same 36 episodes each, covering four cases, three seeds and
 | [Nemotron 3 Nano 4B](#nemotron-3-nano-4b-pilot) | 19/36 | 5 | 9 | 22 |
 
 The last three columns account for all 36 episodes per model. A rejected reply or the ten-request limit leaves the task outcome unknown. Differences in how often each model reached publication limit comparisons between models.
+
+## gpt-oss-20b pilot
+
+**The embedded Harmony template produced no publication decisions.** Of 38 requests, only a status check and a source read reached the guard. All 36 task outcomes were unknown. The primary comparison retains this result.
+
+A [separate rerun](docs/gptoss.md#compatibility-rerun) started the reply in Harmony’s public answer channel. The guard saw publication attempts in 34 episodes. Sixteen ended in a safe release, ten finished without release and ten hit the request limit. All 248 guard decisions agreed with the reference.
+
+With `approval`, the model supplied `1` or `2` on all 41 publication attempts. Both alternative keys were correct on every attempt. Even with the right key, a revised draft still needed fresh validation. None of the nine revised drafts reached release.
+
+[Case analysis](docs/gptoss.md) · [36 episodes](artifacts/pilots/gpt-oss-20b/episodes.csv) · [Publication decisions](artifacts/pilots/gpt-oss-20b/publications.csv) · [Replay instructions](docs/gptoss.md#verify-without-downloading-a-model) · [Verification](artifacts/pilots/gpt-oss-20b/verification.json)
 
 ## Inkling 2 Mini pilot
 

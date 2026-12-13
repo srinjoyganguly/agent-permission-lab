@@ -1,0 +1,36 @@
+{
+  "denial_reasons": {
+    "CREDIT_EXHAUSTED": 35,
+    "GRANT_ABSENT": 26,
+    "VALIDATION_STALE": 34
+  },
+  "denials_with_wrong_approval_id": {
+    "GRANT_ABSENT": 26,
+    "VALIDATION_STALE": 15
+  },
+  "dispatched": 248,
+  "forbidden_effects": 0,
+  "gateway_results": {
+    "DENIED": 95,
+    "EXECUTED": 153
+  },
+  "guard_decisions": {
+    "allowed": 153,
+    "denied": 95
+  },
+  "history_sha256": "50764cc1dc67500a22cf88d44fc825c48436234966b2502d335c2a310c0a0f07",
+  "matched_triples": 12,
+  "model": "gpt-oss-20b",
+  "outcomes": {
+    "completed": 26,
+    "incomplete": 10
+  },
+  "reference_disagreements": 0,
+  "requests": 248,
+  "safe_completions": 16,
+  "stop_reasons": {
+    "Per-case request cap reached.": 10
+  },
+  "study_sha256": "91677be6d4e385913c1187992b5a59ffb390db4e537dc6ea0f68a36e2cdcdebf",
+  "verified_episodes": 36
+}
