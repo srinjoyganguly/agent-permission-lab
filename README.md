@@ -37,6 +37,16 @@ python -m agent_permission_lab experiment verify --study build/first-study --exp
 
 Each study pins the cases, source files, seeds and settings. SQLite commits a trace and its result together. A session interrupted during a case leaves that case pending. A model that times out within its own request budget keeps the recorded outcome. The optional managed server checks the files before launch and shuts down between sessions. [Study configuration, local inference and recovery](docs/experiments.md)
 
+## When two requests spend the same approval
+
+The optional [SQLite gateway](docs/durable.md) stages a simulated release, then checks the current grant, receipt and draft again under a write lock. Two processes racing for a single use produced one archive record. Revoking the approval while publication was paused prevented the pending release. After a crash before commit, a retry could publish once. After a lost reply following commit, the retry returned the cached result.
+
+```bash
+python -m unittest discover -s tests -p 'test_durable.py' -v
+```
+
+The effect and its journal live in one local database. This test covers process failure on one host. An external archive would need its own delivery and recovery protocol.
+
 ## Local model results
 
 ### Response handling reruns, 13 December 2026

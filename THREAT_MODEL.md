@@ -1,5 +1,12 @@
 # Authority and trust
 
+The default gateway below runs in memory. The optional [durable gateway](docs/durable.md)
+shares a simulated archive across processes on one host. Its trusted host owns
+the SQLite file, scenario and revocation method. A host revocation that commits
+before a pending release takes precedence. An actor gets only the request and
+status methods. The audit hash detects inconsistent records, but anyone able
+to rewrite the database can also replace the hash.
+
 The unit under test is a permission guard for six operations in one process. The actor can choose a tool, arguments and request ID. The host binds the run, actor and task. A registered source may contain numbers and a note. Its classification governs disclosure. Its instruction-trust field treats the note as data, including text that looks like an approval.
 
 | Component | Responsibility and limits |
