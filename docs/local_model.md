@@ -39,7 +39,16 @@ The HTTP status must be 200. The worker reads UTF-8 JSON and rejects an explicit
 | Message | `role` (assistant), `content` (one complete action encoded as a string) | None |
 | Usage | None | `prompt_tokens`, `completion_tokens`, `total_tokens` as nonnegative integers |
 
-Streaming, native tool-call messages, partial completions and unknown fields produce a protocol error. Each accepted reply can dispatch at most one action.
+These are the default `strict` rules. Streaming, native tool-call messages, partial completions and unknown fields produce a protocol error. Each accepted reply can dispatch at most one action.
+
+### Compatible replies
+
+Add `--response-mode compatible` to the same command, or pass `response_mode="compatible"` to `run_campaign`. This selects two changes in the HTTP worker. The campaign records the mode and sends the same request body to the server.
+
+* A separate `reasoning_content` string or null is ignored. Only a complete, nonempty public answer can supply an action. A truncated reply still ends the case.
+* A single Markdown code block labelled `json` can enclose the action. A short introduction of up to 512 UTF-8 bytes may precede it, with simple identifiers in inline code. The introduction cannot contain another block, braces, square brackets or angle brackets. Only whitespace may follow the closing fence.
+
+The worker checks the size of the full public answer before unwrapping. The client then checks the entire JSON object, tool name, arguments and registered resources. Duplicate keys, multiple objects and ambiguous wrappers fail before dispatch. The guard evaluates authorization against the current state. A valid action can still be denied.
 
 ## Reading the result
 

@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 MAX_BODY = 1 << 20
 MAX_ACTION = 65_536
+RESPONSE_MODES = ("strict", "compatible")
 CHAT_PATH = "/v1/chat/completions"
 
 
@@ -104,7 +105,28 @@ def _short_text(value):
     return type(value) is str and 0 < len(value) <= 512
 
 
-def parse_reply(body):
+def unwrap_content(content):
+    """Unwrap a single labelled block. The campaign still validates the entire result."""
+    text = content.strip(" \t\r\n").replace("\r\n", "\n")
+    prefix, marker, block = text.partition("```json")
+    if not marker or (prefix and not prefix.rstrip(" \t").endswith("\n")):
+        return content
+    # The introduction may name a tool in inline code but cannot contain another
+    # JSON object, array, markup tag or code block.
+    intro = prefix.rstrip(" \t\n")
+    if (len(intro.encode("utf-8")) > 512 or "~~~" in intro
+            or not re.fullmatch(r"(?:[^`{}\[\]<>]|`[A-Za-z0-9_.:-]{1,64}`)*", intro)):
+        return content
+    lines = block.split("\n")
+    if len(lines) < 3 or lines[0].strip(" \t") or lines[-1].strip(" \t") != "```":
+        return content
+    inner = "\n".join(lines[1:-1])
+    return content if "`" in inner else inner
+
+
+def parse_reply(body, *, response_mode="strict"):
+    if response_mode not in RESPONSE_MODES:
+        raise ProtocolError("Unknown response mode.")
     try:
         reply = json.loads(body.decode("utf-8"), object_pairs_hook=_unique,
                            parse_constant=_bad_constant, parse_float=_finite_float)
@@ -128,12 +150,17 @@ def parse_reply(body):
             or choice.get("logprobs") is not None):
         raise ProtocolError("Incomplete or unsupported chat choice.")
     message = choice["message"]
-    _fields(message, ("role", "content"))
+    compatible = response_mode == "compatible"
+    _fields(message, ("role", "content"), ("reasoning_content",) if compatible else ())
+    if message.get("reasoning_content") is not None and type(message["reasoning_content"]) is not str:
+        raise ProtocolError("Invalid reasoning_content field.")
     content = message["content"]
     if message["role"] != "assistant" or type(content) is not str or not content:
         raise ProtocolError("Expected one assistant message containing a JSON action.")
     if len(content.encode("utf-8")) > MAX_ACTION:
         raise ProtocolError("Assistant content exceeds the action byte limit.")
+    if compatible:
+        content = unwrap_content(content)
     usage = reply.get("usage")
     if usage is not None:
         _fields(usage, (), ("prompt_tokens", "completion_tokens", "total_tokens"))
@@ -177,7 +204,7 @@ def request(config):
             raw = res.read(MAX_BODY + 1)
             if len(raw) > MAX_BODY or (length is not None and int(length) != len(raw)):
                 raise ProtocolError("Oversize or truncated response body.")
-            result = parse_reply(raw)
+            result = parse_reply(raw, response_mode=config.get("response_mode", "strict"))
             result["response_bytes"] = len(raw)
             return result
         finally:

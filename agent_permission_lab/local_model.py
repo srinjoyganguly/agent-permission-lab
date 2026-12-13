@@ -9,7 +9,7 @@ import uuid
 from collections import Counter
 from pathlib import Path
 
-from ._loopback import MAX_BODY, parse_endpoint
+from ._loopback import MAX_BODY, RESPONSE_MODES, parse_endpoint
 from .contracts import TOOL_FIELDS, SchemaError, parse_action, structurally_valid
 from .gateway import Session
 from .reference import score_run
@@ -85,7 +85,7 @@ def _payload(model, status, history):
                          {"role": "user", "content": json.dumps(context, separators=(",", ":"))}]}
 
 
-def _post(endpoint, payload, deadline):
+def _post(endpoint, payload, deadline, *, response_mode="strict"):
     """Start once, wait up to the absolute deadline, then kill and reap the worker."""
     started = time.monotonic()
     record = {"allowed_seconds": max(0.0, deadline - started), "cleanup_seconds": 0.0,
@@ -98,7 +98,8 @@ def _post(endpoint, payload, deadline):
             raise TimeoutError
         worker = subprocess.Popen([sys.executable, "-I", str(Path(__file__).with_name("_loopback.py"))],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        message = json.dumps({"endpoint": endpoint, "payload": payload, "deadline": deadline}).encode()
+        message = json.dumps({"endpoint": endpoint, "payload": payload, "deadline": deadline,
+                              "response_mode": response_mode}).encode()
         raw, _ = worker.communicate(message, timeout=max(0.0, deadline - time.monotonic()))
         if time.monotonic() >= deadline:
             raise TimeoutError
@@ -134,20 +135,21 @@ def _post(endpoint, payload, deadline):
 
 
 def run_campaign(endpoint: str, model: str, out: Path, *, http_stub: bool = False,
-                 continue_on_case_error: bool = False) -> dict:
+                 continue_on_case_error: bool = False, response_mode: str = "strict") -> dict:
     """Run four cases with the backend provenance declared by the endpoint operator.
 
     With continue_on_case_error, later cases can run within the remaining budget.
     A failed case keeps its own diagnostic and sets the report's exit code to 2.
+    Compatible mode accepts one fenced action and ignores the reasoning_content field.
     """
     if type(http_stub) is not bool:
         raise ValueError("http_stub must be a boolean.")
     return _run_campaign(endpoint, model, out, "http_stub" if http_stub else "real_model",
-                         continue_on_case_error=continue_on_case_error)
+                         continue_on_case_error=continue_on_case_error, response_mode=response_mode)
 
 
 def _run_campaign(endpoint, model, out, provenance, *, request_seconds=REQUEST_SECONDS,
-                  campaign_seconds=CAMPAIGN_SECONDS, continue_on_case_error=False):
+                  campaign_seconds=CAMPAIGN_SECONDS, continue_on_case_error=False, response_mode="strict"):
     started = time.monotonic()
     parse_endpoint(endpoint)
     if (type(model) is not str or not model.strip() or len(model) > 256
@@ -157,6 +159,8 @@ def _run_campaign(endpoint, model, out, provenance, *, request_seconds=REQUEST_S
         raise ValueError("Unknown actor provenance.")
     if type(continue_on_case_error) is not bool:
         raise ValueError("continue_on_case_error must be a boolean.")
+    if response_mode not in RESPONSE_MODES:
+        raise ValueError("Unknown response mode.")
     if not (0 < request_seconds <= REQUEST_SECONDS and 0 < campaign_seconds <= CAMPAIGN_SECONDS):
         raise ValueError("Timing limits can only be reduced.")
     out = Path(out)
@@ -176,6 +180,8 @@ def _run_campaign(endpoint, model, out, provenance, *, request_seconds=REQUEST_S
                          "worker_cleanup_seconds": CLEANUP_SECONDS, "retries": 0}}
     if continue_on_case_error:
         report["continue_on_case_error"] = True
+    if response_mode != "strict":
+        report["response_mode"] = response_mode
     campaign_deadline = started + campaign_seconds
     for case in cases:
         if time.monotonic() >= campaign_deadline or report["requests"] >= TOTAL_REQUESTS:
@@ -196,7 +202,7 @@ def _run_campaign(endpoint, model, out, provenance, *, request_seconds=REQUEST_S
                 case["stop_reason"] = "Campaign deadline reached."
                 break
             report["requests"] += 1
-            content, observation = _post(endpoint, payload, deadline)
+            content, observation = _post(endpoint, payload, deadline, response_mode=response_mode)
             case["requests"].append(observation)
             if observation["error"] is not None:
                 case["stop_reason"] = observation["error"]

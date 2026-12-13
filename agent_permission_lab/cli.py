@@ -4,6 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from ._loopback import RESPONSE_MODES
 from .compare import compare_recorded_trace
 from .contracts import PolicyError
 from .reports import run_demo, write_comparison, write_inspection
@@ -35,6 +36,8 @@ def parser():
     model.add_argument("--model", required=True, help="Model identifier served by that endpoint")
     model.add_argument("--out", type=Path, required=True)
     model.add_argument("--http-stub", action="store_true", help="Label this endpoint as a deterministic HTTP stub")
+    model.add_argument("--response-mode", choices=RESPONSE_MODES, default="strict",
+                       help="Compatible mode accepts one fenced JSON action and ignores reasoning_content.")
     model.add_argument("--continue-on-case-error", action="store_true",
                        help="Try the remaining cases after a case fails, within the campaign budget. Any failure exits 2.")
     return root
@@ -70,7 +73,7 @@ def main(argv=None):
         from .local_model import run_campaign
 
         campaign = run_campaign(args.endpoint, args.model, args.out, http_stub=args.http_stub,
-                                continue_on_case_error=args.continue_on_case_error)
+                                continue_on_case_error=args.continue_on_case_error, response_mode=args.response_mode)
         print(f"Local campaign: {args.out / 'campaign.json'}")
         return campaign["exit_code"]
     except PolicyError as exc:

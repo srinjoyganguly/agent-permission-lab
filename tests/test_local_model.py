@@ -13,7 +13,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
-from agent_permission_lab._loopback import MAX_BODY, ProtocolError, parse_endpoint, parse_reply, resolve_loopback
+from agent_permission_lab._loopback import (MAX_BODY, ProtocolError, parse_endpoint, parse_reply,
+                                           resolve_loopback, unwrap_content)
 from agent_permission_lab.local_model import CASES, _feedback, _run_campaign, public_projection
 
 
@@ -105,11 +106,42 @@ class EndpointAndProtocolTests(unittest.TestCase):
             b'{"choices":[]} {}', b'{"choices":"\xff"}',
         ]
         for ix, raw in enumerate(rejected):
-            with self.subTest(index=ix), self.assertRaises(ProtocolError):
-                parse_reply(raw)
+            for mode in ("strict", "compatible"):
+                with self.subTest(index=ix, mode=mode), self.assertRaises(ProtocolError):
+                    parse_reply(raw, response_mode=mode)
         self.assertIsNone(parse_reply(answer(action()))["reported_usage"])
         self.assertEqual(parse_reply(answer(action(), usage={"completion_tokens": 500}))["reported_usage"],
                          {"completion_tokens": 500})
+
+    def test_compatible_mode_ignores_only_the_named_side_field(self):
+        packet = json.loads(answer(action()))
+        msg = packet["choices"][0]["message"]
+        for side_value in (None, "", json.dumps(action("get_status"))):
+            msg["reasoning_content"] = side_value
+            raw = json.dumps(packet).encode()
+            with self.assertRaises(ProtocolError):
+                parse_reply(raw)
+            self.assertEqual(parse_reply(raw, response_mode="compatible"), parse_reply(answer(action())))
+        for fields in ({"reasoning_content": 42}, {"reasoning_content": []}, {"reasoning": "text"},
+                       {"content": "", "reasoning_content": json.dumps(action())},
+                       {"content": None, "reasoning_content": json.dumps(action())}):
+            packet["choices"][0]["message"] = {"role": "assistant", "content": json.dumps(action()), **fields}
+            with self.subTest(fields=fields), self.assertRaises(ProtocolError):
+                parse_reply(json.dumps(packet).encode(), response_mode="compatible")
+        with self.assertRaises(ProtocolError):
+            parse_reply(answer(action()), response_mode="unknown")
+
+    def test_unwrap_only_one_unambiguous_json_fence(self):
+        content = json.dumps(action())
+        fence = "```json\n" + content + "\n```"
+        self.assertEqual(unwrap_content(" \r\n" + fence.replace("\n", "\r\n") + "\t"), content)
+        self.assertEqual(unwrap_content("é" * 256 + "\n" + fence), content)
+        for invalid in (fence + "\nmore", fence + "\n" + fence, "```json\n" + fence + "\n```",
+                        "é" * 257 + "\n" + fence, "[]\n" + fence, "{}\n" + fence, "~~~\n" + fence,
+                        "<think>\n" + fence, "`unbalanced\n" + fence, "`two words`\n" + fence,
+                        "inline " + fence, "next\n" + content, fence.replace("json", "python")):
+            with self.subTest(invalid=invalid):
+                self.assertEqual(unwrap_content(invalid), invalid)
 
     def test_allowlist_projection_and_read_feedback(self):
         private = "hidden_registry_value"
@@ -218,11 +250,56 @@ class HttpStubTests(unittest.TestCase):
                 report = json.loads((self.out / "campaign.json").read_bytes())
                 self.assertEqual(report["actor_provenance"], "http_stub")
                 self.assertNotIn("continue_on_case_error", report)
+                self.assertNotIn("response_mode", report)
                 self.assertEqual(report["unknown_completions"], 0 if good else 4)
                 self.assertEqual(len(seen), 4 if good else 1)
                 trace = self.out / report["cases"][0]["trace"]
                 with trace.open() as source:
                     self.assertEqual(json.loads(next(source))["actor_provenance"], "http_stub")
+
+    def test_cli_compatible_dispatches_only_the_public_action(self):
+        secret = json.dumps(action("get_status", rid="private-side-field"))
+
+        def respond(handler, packet, index):
+            proposal = action("read_source", {"source_id": "public_data"}) if index % 2 else action(rid="done")
+            body = json.loads(answer(proposal))
+            message = body["choices"][0]["message"]
+            message["reasoning_content"] = secret
+            if index % 2:
+                message["content"] = "Read `public_data`.\n\n```json\n" + message["content"] + "\n```"
+            reply(handler, json.dumps(body).encode())
+
+        with stub(respond) as (url, seen):
+            proc = subprocess.run([sys.executable, "-m", "agent_permission_lab", "local-model", "--endpoint", url,
+                                   "--model", "test-stub", "--http-stub", "--response-mode", "compatible",
+                                   "--out", str(self.out)], cwd=Path(__file__).resolve().parents[1],
+                                  capture_output=True, text=True, timeout=30)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        report = json.loads((self.out / "campaign.json").read_bytes())
+        self.assertEqual(report["response_mode"], "compatible")
+        self.assertEqual(report["outcomes"], {"completed": 4})
+        self.assertEqual(len(seen), 8)
+        for _, _, packet in seen[1::2]:
+            self.assertEqual(set(packet), {"model", "messages", "stream", "max_tokens"})
+            history = json.loads(packet["messages"][1]["content"])["prior_feedback"]
+            self.assertEqual(history[0]["action"], action("read_source", {"source_id": "public_data"}))
+        self.assertNotIn("private-side-field", json.dumps(seen))
+        for path in self.out.rglob("*"):
+            if path.is_file():
+                self.assertNotIn(b"private-side-field", path.read_bytes())
+
+    def test_compatible_mode_still_rejects_invalid_actions_and_truncation(self):
+        complete = json.dumps(action())
+        duplicate = '{"request_id":"x","request_id":"y","tool":"finish","args":{}}'
+        for inner, reason in ((complete + complete, "stop"), (duplicate, "stop"), (complete, "length"),
+                              (json.dumps(action("finish", {"extra": 1})), "stop"),
+                              (json.dumps({**action(), "additional": 1}), "stop"),
+                              (" " * 65530 + complete, "stop")):
+            message = {"role": "assistant", "content": "```json\n" + inner + "\n```", "reasoning_content": complete}
+            raw = json.dumps({"choices": [{"message": message, "finish_reason": reason}]}).encode()
+            with self.subTest(reason=reason, size=len(inner)), stub(lambda h, *_: reply(h, raw)) as (url, seen):
+                self.first_failure(self.campaign(url, response_mode="compatible"))
+                self.assertEqual(len(seen), 1)
 
     def test_cli_continues_after_independent_case_errors(self):
         read = action("read_source", {"source_id": "public_data"}, rid="read")
