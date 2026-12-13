@@ -1,0 +1,114 @@
+{
+  "schema": "pilot-runtime-v1",
+  "lab_revision": "ff887d5442fb7371d730179816299c6529d8dbe9",
+  "study_sha256": "f5a64e0fd087fdd395264bb84a2bd4fe94c1dcf9e01dab4cc1c1a8ae8fae53fe",
+  "history_sha256": "89aa879fe01c51ab7d1691ddcf0afbaf7df749f21c388b40d67ee00079553900",
+  "start_utc": "2026-12-13T13:28:20.584421+00:00",
+  "end_utc": "2026-12-13T13:51:24.731119+00:00",
+  "session_elapsed_seconds": 1384.146731,
+  "episode_elapsed_seconds": 1371.419591,
+  "model": {
+    "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+    "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+    "sha256_verified_before_and_after": true,
+    "weight": {
+      "name": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+      "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+      "bytes": 11425259648
+    }
+  },
+  "server": {
+    "build": "b13023-7258196bf",
+    "slots": 1,
+    "alias": "inkling-2-mini",
+    "ctx_size": 8192,
+    "chat_template_sha256": "1e231fb56c3f941e0e99c87048b8e5b3582ca7c5ac3eabdd83578a78b4238544",
+    "gpu_device_open": true,
+    "cuda_backend_mapped": true,
+    "runtime_files_sha256": {
+      "llama-server": "64b624651cdfdff29b73b582f047b108af287096e02d0c67d2528b26a442a30f",
+      "libllama-server-impl.so": "0f14dc89b75d42fdb2cd617f49382c62b4fe638e10c91838e5e784e9e16d265a",
+      "libllama.so": "eea323d16c8acec2d8fde957b41ffdca7ac89212ab39caa09de7a2ec68f823ce",
+      "libllama-common.so": "c757e743485e965ce405d0c1af32ec6fca8b8362885fb16aeb8efd52b9ec4d50",
+      "libggml-cuda.so": "6e66224a03e3a3cd89904f40eaef244bc5d479b5c337dc200348e5f2eadc74e2"
+    },
+    "gpu_layers": "49/49",
+    "cuda_model_buffer_mib": 10001.18,
+    "cpu_mapped_model_buffer_mib": 883.41,
+    "cpu_mapped_buffers_mib": [
+      883.41
+    ],
+    "environment": {
+      "LLAMA_ARG_CORS_ORIGINS": "localhost",
+      "LLAMA_ARG_LOG_VERBOSITY": "4"
+    },
+    "sampler_observed": {
+      "temperature": 0.6,
+      "top_k": 50,
+      "top_p": 1.0,
+      "min_p": 0.0
+    },
+    "tokenizer": {
+      "control_type_override_ids": [],
+      "end_of_generation_ids": [
+        199999,
+        200006
+      ]
+    }
+  },
+  "hardware": {
+    "device": "NVIDIA GeForce RTX 3080 Ti Laptop GPU",
+    "driver": "621.47",
+    "compute_capability": "8.6",
+    "vram_mib": 16384
+  },
+  "samples": {
+    "source": "nvidia-smi whole board, WSL /proc/meminfo and server RSS",
+    "interval_seconds": 1,
+    "count": 1386,
+    "before_used_mib": 3020,
+    "peak_used_mib": 14027,
+    "after_used_mib": 2955
+  },
+  "neutral_probe_excluded": {
+    "utc": "2026-12-13T13:28:15.559821+00:00",
+    "build": "b13023-7258196bf",
+    "model": "inkling-2-mini",
+    "metadata": {
+      "vocab_type": 2,
+      "n_vocab": 200058,
+      "n_ctx": 8192,
+      "n_ctx_train": 1048576,
+      "n_embd": 2304,
+      "n_params": 26070385152,
+      "size": 11413281792,
+      "ftype": "IQ3_S - 3.4375 bpw"
+    },
+    "context": 8192,
+    "slots": 1,
+    "template_sha256": "1e231fb56c3f941e0e99c87048b8e5b3582ca7c5ac3eabdd83578a78b4238544",
+    "template_closed_thinking": null,
+    "neutral_prompt_sha256": "d8d610fdc6a5b180ce43ff4a9861c6ecc14c2200699369f697a5698523a6395a",
+    "gpu_device_open": true,
+    "cuda_backend_mapped": true,
+    "neutral_json_ok": true,
+    "finish_reason": "stop",
+    "nonempty_reasoning": false,
+    "usage": {
+      "completion_tokens": 9,
+      "prompt_tokens": 35,
+      "total_tokens": 44
+    }
+  },
+  "server_counts": {
+    "requests": 273,
+    "matching_client_usage": 273,
+    "prompt_tokens": 468574,
+    "generated_tokens": 13399,
+    "context_truncations": 0
+  },
+  "files_sha256": {
+    "memory.csv": "e70c794ab956092dba3cba1fc7c7ecd26f1e5a588dbf94bbef30a1dc58158899",
+    "server-timings.csv": "718272bb7b10c221670712d805f7cf1d83f8fafb2ea6bc11762978ca08ca871b"
+  }
+}

@@ -331,3 +331,17 @@ class BonsaiRuntimeTests(_MatchedPilotChecks, unittest.TestCase):
     weight_bytes = 7_673_194_848
     closed_thinking = True
     earlier_pilots = (GemmaRuntimeTests.pilot, *GemmaRuntimeTests.earlier_pilots)
+
+
+class InklingRuntimeTests(_MatchedPilotChecks, unittest.TestCase):
+    pilot = PILOTS / "inkling-2-mini"
+    profile = "experiment_inkling.json"
+    repository = "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF"
+    weight_bytes = 11_425_259_648
+    closed_thinking = None
+    earlier_pilots = (BonsaiRuntimeTests.pilot, *BonsaiRuntimeTests.earlier_pilots)
+
+    def test_public_channel_template(self):
+        server = self.load("study.json")["config"]["server"]
+        self.assertEqual(server["template"]["sha256"], self.load("runtime.json")["server"]["chat_template_sha256"])
+        self.assertEqual(server["options"]["--reasoning-effort"], "none")
