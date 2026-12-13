@@ -31,6 +31,13 @@ jobs:
           python -m agent_permission_lab experiment resume --study "$RUNNER_TEMP/study" --max-runtime-minutes 3
           python -m agent_permission_lab experiment verify --study "$RUNNER_TEMP/study" --export "$RUNNER_TEMP/verified"
           diff -u artifacts/approval/scripted.json "$RUNNER_TEMP/verified/approval.json"
+      - name: Verify the 36 Nemotron pilot episodes without a model server
+        run: |
+          pilot=artifacts/pilots/nemotron-3-nano-4b
+          python scripts/verify_pilot.py --export "$pilot" --config examples/experiment_nemotron.json \
+            --csv "$RUNNER_TEMP/episodes.csv" > "$RUNNER_TEMP/verification.json"
+          diff -u "$pilot/verification.json" "$RUNNER_TEMP/verification.json"
+          diff -u "$pilot/episodes.csv" "$RUNNER_TEMP/episodes.csv"
       - name: Replay published model campaigns
         shell: bash
         run: |

@@ -57,10 +57,11 @@ Use `--config` with that file when starting the study. For a deterministic test 
 
 ## Let the runner start and stop llama.cpp
 
-These optional smoke profiles use previously recorded weight hashes. They request a new sampling experiment. The [original measurements](../EVALUATION.md) used different sampler settings.
+These optional smoke profiles use recorded weight hashes. Each schedules 36 episodes across four cases, three approval keys and three sampling seeds. The [original measurements](../EVALUATION.md) for Bonsai, Inkling and Qwen used different sampler settings.
 
 | Profile | Local prerequisites |
 |---|---|
+| [Nemotron 3 Nano 4B](../examples/experiment_nemotron.json) | One [NVIDIA Q4_K_M weight file](nemotron.md#reproduce-the-pilot) |
 | [Bonsai](../examples/experiment_bonsai.json) | One Q2_0 weight file |
 | [Inkling](../examples/experiment_inkling.json) | IQ3_S and the pinned [public.jinja template](local_model.md#repeat-the-inkling-response-experiments) in the same directory |
 | [Qwen](../examples/experiment_qwen.json) | Both UD-Q4_K_M shards in order, with the recorded [CPU placement options](local_model.md#run-qwen-again) |

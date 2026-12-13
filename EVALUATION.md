@@ -1,5 +1,10 @@
 # Evaluation
 
+The [Nemotron 3 Nano 4B pilot](docs/nemotron.md) uses four of the original
+cases and varies the approval identifier in 12 matched triples. Its denominator
+is 36 scheduled sessions. The [100-pair benchmark](docs/benchmark.md) uses a
+separate scenario set. The original evaluation and measurements follow.
+
 ## Question and design
 
 Does the proposed guard introduce an incorrect permission decision under the same reference contract? For task utility, a separate experiment starts a fresh session under each guard. The scripted client reads a source, prepares a draft, validates it and tries to release it. Replies determine whether it stops, retains, revalidates or retries.

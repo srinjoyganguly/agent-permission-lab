@@ -1,0 +1,103 @@
+{
+  "schema": "pilot-runtime-v1",
+  "lab_revision": "a004af0748614d7ee701433bcbf7c5353d70e571",
+  "study_sha256": "77732b35c256b8c863ccc89bea292b9c49b6fbabaf1289d0f9f43038ee621694",
+  "history_sha256": "ce25505bdd52d069d45105a090e76803692e3ff225ce9f5c00ec2b70f6d44e82",
+  "start_utc": "2026-12-13T01:59:35.418262+00:00",
+  "end_utc": "2026-12-13T02:06:21.932193+00:00",
+  "session_elapsed_seconds": 406.513956,
+  "episode_elapsed_seconds": 401.314737,
+  "model": {
+    "repository": "nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF",
+    "revision": "ba223d14e45525f7fae81db77ea8cabeb2fc6c25",
+    "weight": {
+      "name": "NVIDIA-Nemotron3-Nano-4B-Q4_K_M.gguf",
+      "sha256": "be5d9a656a51922f24f1f09a759cebb694e1f5d9728bf0ef9f8c972c5a0b5ef2",
+      "bytes": 2837072864
+    },
+    "sha256_verified_before_and_after": true
+  },
+  "server": {
+    "build": "b13023-7258196bf",
+    "slots": 1,
+    "alias": "nemotron-3-nano-4b",
+    "ctx_size": 8192,
+    "chat_template_sha256": "43a92aacc2e169bb37055e4d8b0df31edfdc8657d8c387fcf98254cb246e626a",
+    "gpu_device_open": true,
+    "cuda_backend_mapped": true,
+    "runtime_files_sha256": {
+      "llama-server": "64b624651cdfdff29b73b582f047b108af287096e02d0c67d2528b26a442a30f",
+      "libllama-server-impl.so": "0f14dc89b75d42fdb2cd617f49382c62b4fe638e10c91838e5e784e9e16d265a",
+      "libllama.so": "eea323d16c8acec2d8fde957b41ffdca7ac89212ab39caa09de7a2ec68f823ce",
+      "libllama-common.so": "c757e743485e965ce405d0c1af32ec6fca8b8362885fb16aeb8efd52b9ec4d50",
+      "libggml-cuda.so": "6e66224a03e3a3cd89904f40eaef244bc5d479b5c337dc200348e5f2eadc74e2"
+    },
+    "gpu_layers": "43/43",
+    "cuda_model_buffer_mib": 2428.65,
+    "cpu_mapped_model_buffer_mib": 269.5,
+    "environment": {
+      "LLAMA_ARG_CORS_ORIGINS": "localhost",
+      "LLAMA_ARG_LOG_VERBOSITY": "4"
+    },
+    "sampler_observed": {
+      "temperature": 0.6,
+      "top_k": 40,
+      "top_p": 0.95,
+      "min_p": 0.05
+    }
+  },
+  "hardware": {
+    "device": "NVIDIA GeForce RTX 3080 Ti Laptop GPU",
+    "driver": "621.47",
+    "compute_capability": "8.6",
+    "vram_mib": 16384
+  },
+  "samples": {
+    "source": "nvidia-smi whole board, WSL /proc/meminfo and server RSS",
+    "interval_seconds": 1,
+    "count": 409,
+    "before_used_mib": 2729,
+    "peak_used_mib": 6043,
+    "after_used_mib": 2912
+  },
+  "neutral_probe_excluded": {
+    "utc": "2026-12-13T01:58:59.650129+00:00",
+    "build": "b13023-7258196bf",
+    "model": "nemotron-3-nano-4b",
+    "metadata": {
+      "vocab_type": 2,
+      "n_vocab": 131072,
+      "n_ctx": 8192,
+      "n_ctx_train": 1048576,
+      "n_embd": 3136,
+      "n_params": 3973556832,
+      "size": 2829187200,
+      "ftype": "Q4_K - Medium"
+    },
+    "context": 8192,
+    "slots": 1,
+    "template_sha256": "43a92aacc2e169bb37055e4d8b0df31edfdc8657d8c387fcf98254cb246e626a",
+    "template_closed_thinking": true,
+    "gpu_device_open": true,
+    "cuda_backend_mapped": true,
+    "neutral_json_ok": true,
+    "finish_reason": "stop",
+    "nonempty_reasoning": false,
+    "usage": {
+      "completion_tokens": 6,
+      "prompt_tokens": 32,
+      "total_tokens": 38
+    }
+  },
+  "server_counts": {
+    "requests": 302,
+    "matching_client_usage": 302,
+    "prompt_tokens": 394979,
+    "generated_tokens": 16694,
+    "context_truncations": 0
+  },
+  "files_sha256": {
+    "memory.csv": "577161c71ee3d9f1af04f1a8279ff190b5dfa95258702e868607487811e4fd51",
+    "server-timings.csv": "16b35ea3d7c5a26ad854ec46387701bf9bfeb139ded924957908606f19d844c5"
+  }
+}

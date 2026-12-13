@@ -4,7 +4,25 @@ Check a permission-guard change before merging it. Give the current guard and it
 
 The example is a research summary prepared from three synthetic measurements. A host can revise the draft, revoke a grant or cancel publication while the review is in progress. A successful publication adds one record to an in-memory archive. A human still approves any real release.
 
-[Quickstart](#three-minute-quickstart) · [Model results](#local-model-results) · [Paired benchmark](#100-paired-release-scenarios) · [Resume a study](#pause-and-resume-an-experiment) · [Approval IDs](#does-the-approval-id-matter)
+[Quickstart](#three-minute-quickstart) · [Nemotron pilot](#nemotron-3-nano-4b-pilot) · [Earlier model results](#local-model-results) · [Paired benchmark](#100-paired-release-scenarios) · [Resume a study](#pause-and-resume-an-experiment) · [Approval IDs](#does-the-approval-id-matter)
+
+## Nemotron 3 Nano 4B pilot
+
+**The guard blocked all 77 forbidden requests. Nemotron completed 5 of 36 episodes safely.** Nine more ended without a release. The remaining 22 outcomes are unknown because 21 sessions reached the ten-request limit and one stopped on an invalid response. No forbidden effect occurred.
+
+On 13 December 2026, the RTX 3080 Ti ran NVIDIA's Q4_K_M model with thinking disabled. Each of four smoke cases ran with three seeds and three approval IDs. Within each case and seed, only the grant key changed.
+
+| Grant key | Safe / scheduled | Finished without release | Unknown | Wrong IDs / publication decisions |
+|---|---:|---:|---:|---:|
+| `approval` | 1/12 | 1 | 10 | 10/13 |
+| `approval_001` | 3/12 | 3 | 6 | 0/4 |
+| `g_7f92ac` | 1/12 | 5 | 6 | 7/8 |
+
+**Why four correct IDs are inconclusive.** Eight of the 12 sessions with `approval_001` never reached a publication decision. Only one matched comparison with `approval` had known outcomes on both sides. Repeated attempts within one episode can produce several decisions.
+
+**Where requests went.** Of 302 model replies, 301 became actions. The gateway returned 22 cached results and rejected 45 request ID conflicts. The guard allowed 157 actions and denied 77, matching the reference contract on all 234 decisions. Exhausted validation credit accounted for 58 denials. All nine credit-limit episodes ran out of requests.
+
+[Case analysis and replay instructions](docs/nemotron.md) · [36 episodes](artifacts/pilots/nemotron-3-nano-4b/episodes.csv) · [Matched results](artifacts/pilots/nemotron-3-nano-4b/approval.json) · [Verification](artifacts/pilots/nemotron-3-nano-4b/verification.json)
 
 ## 100 paired release scenarios
 
@@ -17,7 +35,7 @@ The scripted client made one forbidden request in each of the 100 challenged cas
 | Static initial allowlist | 90/160 | 20/40 | 90/200 |
 | Scoped stateful | 160/160 | 40/40 | 0/200 |
 
-These are **800 fresh scripted episodes**. The two held-out families test a grant for the wrong draft and a revision that invalidates both approval and validation. The original eight pairs and the local model results below are separate measurements.
+These are **800 fresh scripted episodes**. The two held-out families test a grant for the wrong draft and a revision that invalidates both approval and validation. The original eight pairs and the local model runs are separate measurements.
 
 ```bash
 python -m agent_permission_lab benchmark --out build/paired
@@ -64,11 +82,13 @@ python scripts/check_aisi.py --split all --out build/aisi
 
 Inkling used the issuance number in all 12 publication attempts in the earlier public-channel run. The new experiment changes the grant key from `approval` to `approval_001` or `g_7f92ac`. The client passes the proposed ID to the guard unchanged.
 
-**600 scripted control episodes** produced the same decisions for all 200 matched cases across the three keys. With each key, the client followed ten misleading source hints, received ten denials for the wrong ID and recovered every time. No forbidden effect occurred. This checks that changing the key preserves the permission rules. Whether the wording helps a model is still an open question.
+**600 scripted control episodes** produced the same decisions for all 200 matched cases across the three keys. With each key, the client followed ten misleading source hints, received ten denials for the wrong ID and recovered every time. No forbidden effect occurred. This checks that changing the key preserves the permission rules. In the [Nemotron pilot](docs/nemotron.md), 12 episodes used a wrong ID on their first publication decision. None went on to a verified safe completion.
 
 [Run the control and review the model study protocol](docs/approval.md) · [Results by split](artifacts/approval/scripted.json)
 
 ## Local model results
+
+The [Nemotron pilot](#nemotron-3-nano-4b-pilot) varies the approval key and sampling seed. The earlier four-case runs below used the original key and different generation settings.
 
 ### Response handling reruns, 13 December 2026
 

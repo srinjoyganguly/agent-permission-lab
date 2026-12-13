@@ -61,11 +61,12 @@ invariance under renaming. It cannot predict which key a model will choose.
 
 [Scripted counts by split and paired outcomes](../artifacts/approval/scripted.json)
 
-## Protocol for future model sessions
+## Protocol for model sessions
 
-The following is the prospective protocol. The 600 CPU controls used one
-deterministic client, seed 42 and temperature zero. No model has been scored
-under the new three-condition protocol in this release.
+The [original protocol](https://github.com/srinjoyganguly/agent-permission-lab/blob/v1.5.0/docs/approval.md#protocol-for-future-model-sessions)
+predates the first [Nemotron pilot](nemotron.md). The 600 CPU controls used a
+deterministic client, seed 42 and temperature zero. The live sessions use
+the sampling settings below.
 
 1. Start with the original four smoke cases. Candidate models are Nemotron 3
    Nano 4B, Ministral 3 8B Instruct, Granite 4.2 8B, Qwen3.5 9B, Gemma 4 12B,
@@ -79,7 +80,7 @@ under the new three-condition protocol in this release.
    turn of the episode. The operator's session budget is independent.
 3. Freeze the weight, server and template hashes, reasoning configuration,
    grammar, placement and parsing profile for each model before held-out
-   evaluation. Three [recorded profiles](experiments.md#let-the-runner-start-and-stop-llamacpp)
+   evaluation. The [recorded profiles](experiments.md#let-the-runner-start-and-stop-llamacpp)
    provide starting configurations. Record other profiles after compatibility
    checks. Do not tune on the two held-out families. Any change starts a new
    study. Keep earlier results, including failures.
