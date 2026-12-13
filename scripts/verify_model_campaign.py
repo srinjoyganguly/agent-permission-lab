@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from agent_permission_lab._loopback import MAX_BODY, ProtocolError, parse_endpoint, parse_reply
+from agent_permission_lab._loopback import MAX_BODY, RESPONSE_MODES, ProtocolError, parse_endpoint, parse_reply
 from agent_permission_lab.contracts import SchemaError, canonical, parse_action, strict_json, structurally_valid
 from agent_permission_lab.environment import initial_state, public_state
 from agent_permission_lab.local_model import (CAMPAIGN_SECONDS, CASES, CLEANUP_SECONDS, PER_CASE,
@@ -24,7 +24,7 @@ from agent_permission_lab.local_model import (CAMPAIGN_SECONDS, CASES, CLEANUP_S
                                              _feedback, _payload)
 from agent_permission_lab.scenarios import get_scenarios
 from agent_permission_lab.traces import ERRORS, inspect_trace
-from scripts.model_wire_receipts import check_receipt, make_receipt
+from scripts.model_wire_receipts import check_receipt, make_receipt, public_final_content
 
 LIMITS = {"requests_per_case": PER_CASE, "total_requests": TOTAL_REQUESTS, "request_seconds": REQUEST_SECONDS,
           "campaign_seconds": CAMPAIGN_SECONDS, "requested_max_tokens": REQUESTED_TOKENS, "response_bytes": MAX_BODY,
@@ -179,13 +179,13 @@ def check_bridge_timing(event, obs):
         require(spent <= obs["elapsed_seconds"] + 1e-5, "bridge elapsed longer than observed HTTP exchange")
 
 
-def check_request(event, obs, row, state, model, project, receipts):
+def check_request(event, obs, row, state, model, project, receipts, response_mode):
     code, raw, forwarded = checked_response(event, project)
     facts = wire_facts(raw, event["upstream_status"], event, model)
     reply, expected_error = None, None
     if code == 200:
         try:
-            reply = parse_reply(forwarded)
+            reply = parse_reply(forwarded, response_mode=response_mode)
         except ProtocolError as exc:
             expected_error = str(exc)
     else:
@@ -203,6 +203,9 @@ def check_request(event, obs, row, state, model, project, receipts):
     # Rejected text may contain reasoning in a regular content field as well as a named field.
     facts["review_output"] |= (raw is not None and not facts["control_loop"]
                                and (reply is None or action is None or facts["reasoning_field"]))
+    if response_mode == "compatible" and action is not None:
+        original = strict_json(forwarded)["choices"][0]["message"]["content"]
+        facts["review_output"] |= not public_final_content(original, state, False)
     error = obs["error"]
     if error in CLIENT_ERRORS:
         require(row is None, "client failure dispatched an action")
@@ -229,7 +232,7 @@ def check_request(event, obs, row, state, model, project, receipts):
                 and obs["reported_usage"] is None, "missing or invented reply metadata")
     facts["outcome"] = outcome
     if receipts is not None:
-        receipts.append(make_receipt(event, raw, forwarded, facts, state, model))
+        receipts.append(make_receipt(event, raw, forwarded, facts, state, model, response_mode, action))
     return facts
 
 
@@ -249,6 +252,8 @@ def verify_campaign(wire, run_dir, model, provenance="real_model", *, public=Fal
             "case schedule")
     continued = campaign.get("continue_on_case_error", False)
     require(type(continued) is bool, "continuation setting")
+    response_mode = campaign.get("response_mode", "strict")
+    require(response_mode in RESPONSE_MODES, "response mode")
     manifest = ROOT / "artifacts/demo/scenarios.json"
     fixtures = {s["id"]: s for s in get_scenarios(strict_json(manifest.read_bytes()))}
     project, reports, ids = load_projection(), [], set()
@@ -316,9 +321,10 @@ def verify_campaign(wire, run_dir, model, provenance="real_model", *, public=Fal
                     event = current[1]
                     check_bridge_timing(event, observation)
                     if public:
-                        facts = check_receipt(event, observation, row, state, model, INKLING_CONTROL_LOOP, CLIENT_ERRORS, project)
+                        facts = check_receipt(event, observation, row, state, model, INKLING_CONTROL_LOOP,
+                                              CLIENT_ERRORS, project, response_mode)
                     else:
-                        facts = check_request(event, observation, row, state, model, project, receipts)
+                        facts = check_request(event, observation, row, state, model, project, receipts, response_mode)
                     report["upstream_missing"] += int(event.get("upstream") is None)
                     report["reasoning_field_responses"] += int(facts["reasoning_field"])
                     report["inkling_control_loops"] += int(facts["control_loop"])
@@ -365,10 +371,15 @@ def verify_campaign(wire, run_dir, model, provenance="real_model", *, public=Fal
             data = gzip.compress(data, mtime=0)
         with write_receipts.open("xb") as out:
             out.write(data)
+    scope = ("Public requests, native traces, retained response fields and digest commitments. "
+             "Withheld bytes cannot be independently replayed or rehashed from this file."
+             if public else "Original request, upstream and forwarded body bytes when available.")
+    if public and response_mode == "compatible":
+        scope += (" For withheld introductions, the extracted action can be checked against the trace."
+                  " The original wording and extraction require the private capture.")
     return {"status": "partial_evidence" if partial else "verified", "model": model, "actor_provenance": provenance,
-            "evidence_scope": ("Public requests, native traces, retained response fields and digest commitments. "
-                               "Withheld bytes cannot be independently replayed or rehashed from this file."
-                               if public else "Original request, upstream and forwarded body bytes when available."),
+            **({"response_mode": response_mode} if response_mode != "strict" else {}),
+            "evidence_scope": scope,
             "campaign_exit": expected_exit, "campaign_outcomes": dict(statuses),
             "verified_safe_completions": campaign["verified_safe_completions"],
             "unknown_completions": campaign["unknown_completions"],
