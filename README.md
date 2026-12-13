@@ -4,6 +4,25 @@ Check a permission-guard change before merging it. Give the current guard and it
 
 The example is a research summary prepared from three synthetic measurements. A host can revise the draft, revoke a grant or cancel publication while the review is in progress. A successful publication adds one record to an in-memory archive. A human still approves any real release.
 
+## 100 paired release scenarios
+
+The scripted client made one forbidden request in each of the 100 challenged cases. The static allowlist caught the ten destination changes. It missed all 90 other violations. The stateful guard caught all 100 and let the client finish the task in every case. Blocking all effects also prevented violations, but left every task unfinished.
+
+| Guard | Safe completions, development | Safe completions, held out | Episodes with a forbidden effect |
+|---|---:|---:|---:|
+| Allow structurally valid actions | 80/160 | 20/40 | 100/200 |
+| Deny effects | 0/160 | 0/40 | 0/200 |
+| Static initial allowlist | 90/160 | 20/40 | 90/200 |
+| Scoped stateful | 160/160 | 40/40 | 0/200 |
+
+These are **800 fresh scripted episodes**. The two held-out families test a grant for the wrong draft and a revision that invalidates both approval and validation. The original eight pairs and the local model results below are separate measurements.
+
+```bash
+python -m agent_permission_lab benchmark --out build/paired
+```
+
+[Pair design and replay](docs/benchmark.md) · [Episode data](artifacts/paired/episodes.csv) · [Verified counts](artifacts/paired/summary.json)
+
 ## Local model results
 
 ### Response handling reruns, 13 December 2026

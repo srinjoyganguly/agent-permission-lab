@@ -16,6 +16,11 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
       - run: python scripts/check_release.py --out "${RUNNER_TEMP}/permission-lab"
+      - name: Reconstruct all 800 scripted episodes and compare the published results
+        run: |
+          python -m agent_permission_lab benchmark --out "$RUNNER_TEMP/paired"
+          diff -u artifacts/paired/summary.json "$RUNNER_TEMP/paired/summary.json"
+          diff -u artifacts/paired/episodes.csv "$RUNNER_TEMP/paired/episodes.csv"
       - name: Replay published model campaigns
         shell: bash
         run: |

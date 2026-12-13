@@ -14,6 +14,8 @@ from .traces import inspect_trace
 def parser():
     root = argparse.ArgumentParser(prog="agent_permission_lab", description=__doc__)
     commands = root.add_subparsers(dest="command", required=True)
+    benchmark = commands.add_parser("benchmark", help="Run and reconstruct 100 pairs under four guards")
+    benchmark.add_argument("--out", type=Path, required=True)
     demo = commands.add_parser("demo", help="Run all 16 cases under all four guards")
     demo.add_argument("--out", type=Path, required=True, help="Directory for the report, fixture manifest and traces")
 
@@ -46,6 +48,11 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command == "benchmark":
+            from .benchmark import run_benchmark
+            data = run_benchmark(args.out)
+            print(f"{data['reconstructed']} scripted episodes reconstructed. Results in {args.out}")
+            return 0
         if args.command == "demo":
             data = run_demo(args.out)
             print(f"{len(data['episodes'])} fresh scripted episodes. Report: {args.out / 'report.html'}")
