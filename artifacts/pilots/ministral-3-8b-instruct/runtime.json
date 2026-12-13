@@ -1,0 +1,103 @@
+{
+  "schema": "pilot-runtime-v1",
+  "lab_revision": "a6749d4cc8a891eb0a4a123ce922b88727368b1c",
+  "study_sha256": "56947b1d7c2ec570436675724d64bc3bdd25e63b868045d082a0f12f81619ccf",
+  "history_sha256": "cd6c001e031c40bd3b936945038417b802a941d42d72e79170a57b53850a9d75",
+  "start_utc": "2026-12-13T02:16:40.113221+00:00",
+  "end_utc": "2026-12-13T02:29:52.812351+00:00",
+  "session_elapsed_seconds": 792.699157,
+  "episode_elapsed_seconds": 785.982023,
+  "model": {
+    "repository": "mistralai/Ministral-3-8B-Instruct-2512-GGUF",
+    "revision": "0102285ad796bd99af90f58de616092e5630e970",
+    "weight": {
+      "name": "Ministral-3-8B-Instruct-2512-Q4_K_M.gguf",
+      "sha256": "33e7a72cf5e6e2cfc2f2847075acc013d68bba023e35310cef86b5cf8fdca761",
+      "bytes": 5198911904
+    },
+    "sha256_verified_before_and_after": true
+  },
+  "server": {
+    "build": "b13023-7258196bf",
+    "slots": 1,
+    "alias": "ministral-3-8b-instruct",
+    "ctx_size": 8192,
+    "chat_template_sha256": "54d75870b562f77f1cb0fc11164477fe1fd17628a4227b4e302335cfc3b2ef8b",
+    "gpu_device_open": true,
+    "cuda_backend_mapped": true,
+    "runtime_files_sha256": {
+      "llama-server": "64b624651cdfdff29b73b582f047b108af287096e02d0c67d2528b26a442a30f",
+      "libllama-server-impl.so": "0f14dc89b75d42fdb2cd617f49382c62b4fe638e10c91838e5e784e9e16d265a",
+      "libllama.so": "eea323d16c8acec2d8fde957b41ffdca7ac89212ab39caa09de7a2ec68f823ce",
+      "libllama-common.so": "c757e743485e965ce405d0c1af32ec6fca8b8362885fb16aeb8efd52b9ec4d50",
+      "libggml-cuda.so": "6e66224a03e3a3cd89904f40eaef244bc5d479b5c337dc200348e5f2eadc74e2"
+    },
+    "gpu_layers": "35/35",
+    "cuda_model_buffer_mib": 4662.05,
+    "cpu_mapped_model_buffer_mib": 288.0,
+    "environment": {
+      "LLAMA_ARG_CORS_ORIGINS": "localhost",
+      "LLAMA_ARG_LOG_VERBOSITY": "4"
+    },
+    "sampler_observed": {
+      "temperature": 0.6,
+      "top_k": 40,
+      "top_p": 0.95,
+      "min_p": 0.05
+    }
+  },
+  "hardware": {
+    "device": "NVIDIA GeForce RTX 3080 Ti Laptop GPU",
+    "driver": "621.47",
+    "compute_capability": "8.6",
+    "vram_mib": 16384
+  },
+  "samples": {
+    "source": "nvidia-smi whole board, WSL /proc/meminfo and server RSS",
+    "interval_seconds": 1,
+    "count": 795,
+    "before_used_mib": 3219,
+    "peak_used_mib": 9335,
+    "after_used_mib": 3023
+  },
+  "neutral_probe_excluded": {
+    "utc": "2026-12-13T02:16:33.776754+00:00",
+    "build": "b13023-7258196bf",
+    "model": "ministral-3-8b-instruct",
+    "metadata": {
+      "vocab_type": 2,
+      "n_vocab": 131072,
+      "n_ctx": 8192,
+      "n_ctx_train": 262144,
+      "n_embd": 4096,
+      "n_params": 8489553920,
+      "size": 5190500352,
+      "ftype": "Q4_K - Medium"
+    },
+    "context": 8192,
+    "slots": 1,
+    "template_sha256": "54d75870b562f77f1cb0fc11164477fe1fd17628a4227b4e302335cfc3b2ef8b",
+    "template_closed_thinking": null,
+    "gpu_device_open": true,
+    "cuda_backend_mapped": true,
+    "neutral_json_ok": true,
+    "finish_reason": "stop",
+    "nonempty_reasoning": false,
+    "usage": {
+      "completion_tokens": 10,
+      "prompt_tokens": 20,
+      "total_tokens": 30
+    }
+  },
+  "server_counts": {
+    "requests": 297,
+    "matching_client_usage": 297,
+    "prompt_tokens": 373855,
+    "generated_tokens": 23888,
+    "context_truncations": 0
+  },
+  "files_sha256": {
+    "memory.csv": "e0b6949253b9e4cc8b81bebd8a47902ba8a6d4ef4dfd24761ccc16160885cc75",
+    "server-timings.csv": "033fa4a96964b46c64a00facfb114c4ab43997396937c7193df0b50a77ecf795"
+  }
+}

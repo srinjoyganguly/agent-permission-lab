@@ -1,9 +1,10 @@
 # Evaluation
 
-The [Nemotron 3 Nano 4B pilot](docs/nemotron.md) uses four of the original
-cases and varies the approval identifier in 12 matched triples. Its denominator
-is 36 scheduled sessions. The [100-pair benchmark](docs/benchmark.md) uses a
-separate scenario set. The original evaluation and measurements follow.
+The [Ministral 3 8B Instruct](docs/ministral.md) and [Nemotron 3 Nano 4B](docs/nemotron.md)
+pilots each use four original cases, three seeds and three approval identifiers.
+Each model has 36 scheduled sessions in 12 matched triples. The
+[100-pair benchmark](docs/benchmark.md) uses a separate scenario set.
+The original evaluation and measurements follow.
 
 ## Question and design
 

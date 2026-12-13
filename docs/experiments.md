@@ -61,6 +61,7 @@ These optional smoke profiles use recorded weight hashes. Each schedules 36 epis
 
 | Profile | Local prerequisites |
 |---|---|
+| [Ministral 3 8B Instruct](../examples/experiment_ministral.json) | One [Mistral Q4_K_M weight file](ministral.md#reproduce-the-pilot) |
 | [Nemotron 3 Nano 4B](../examples/experiment_nemotron.json) | One [NVIDIA Q4_K_M weight file](nemotron.md#reproduce-the-pilot) |
 | [Bonsai](../examples/experiment_bonsai.json) | One Q2_0 weight file |
 | [Inkling](../examples/experiment_inkling.json) | IQ3_S and the pinned [public.jinja template](local_model.md#repeat-the-inkling-response-experiments) in the same directory |

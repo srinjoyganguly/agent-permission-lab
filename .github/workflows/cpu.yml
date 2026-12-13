@@ -31,13 +31,21 @@ jobs:
           python -m agent_permission_lab experiment resume --study "$RUNNER_TEMP/study" --max-runtime-minutes 3
           python -m agent_permission_lab experiment verify --study "$RUNNER_TEMP/study" --export "$RUNNER_TEMP/verified"
           diff -u artifacts/approval/scripted.json "$RUNNER_TEMP/verified/approval.json"
-      - name: Verify the 36 Nemotron pilot episodes without a model server
+      - name: Replay both 36-episode pilots without a model server
+        shell: bash
         run: |
-          pilot=artifacts/pilots/nemotron-3-nano-4b
-          python scripts/verify_pilot.py --export "$pilot" --config examples/experiment_nemotron.json \
-            --csv "$RUNNER_TEMP/episodes.csv" > "$RUNNER_TEMP/verification.json"
-          diff -u "$pilot/verification.json" "$RUNNER_TEMP/verification.json"
-          diff -u "$pilot/episodes.csv" "$RUNNER_TEMP/episodes.csv"
+          set -euo pipefail
+          verify_pilot() {
+            local pilot="artifacts/pilots/$1" profile="examples/experiment_$2.json"
+            python scripts/verify_pilot.py --export "$pilot" --config "$profile" \
+              --csv "$RUNNER_TEMP/$2.csv" --publications-csv "$RUNNER_TEMP/$2-publications.csv" \
+              > "$RUNNER_TEMP/$2.json"
+            diff -u "$pilot/verification.json" "$RUNNER_TEMP/$2.json"
+            diff -u "$pilot/episodes.csv" "$RUNNER_TEMP/$2.csv"
+          }
+          verify_pilot nemotron-3-nano-4b nemotron
+          verify_pilot ministral-3-8b-instruct ministral
+          diff -u artifacts/pilots/ministral-3-8b-instruct/publications.csv "$RUNNER_TEMP/ministral-publications.csv"
       - name: Replay published model campaigns
         shell: bash
         run: |

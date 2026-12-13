@@ -1,4 +1,5 @@
-"""Reconcile the published Nemotron observations with the verified pilot receipts."""
+"""Reconcile each published pilot with its runtime records and verified receipts."""
+from collections import Counter
 import csv
 from datetime import datetime
 import hashlib
@@ -7,38 +8,60 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-PILOT = ROOT / "artifacts/pilots/nemotron-3-nano-4b"
+PILOTS = ROOT / "artifacts/pilots"
 
 
-def load(name):
-    return json.loads((PILOT / name).read_bytes())
+class _RuntimeChecks:
+    def load(self, name):
+        return json.loads((self.pilot / name).read_bytes())
 
+    def table(self, name):
+        with (self.pilot / name).open(encoding="utf-8", newline="") as data:
+            return list(csv.DictReader(data))
 
-def table(name):
-    with (PILOT / name).open(encoding="utf-8", newline="") as data:
-        return list(csv.DictReader(data))
-
-
-class RuntimeTests(unittest.TestCase):
     def test_recorded_denials_and_wrong_keys_overlap(self):
-        report = load("verification.json")
-        wrong = report["denials_with_wrong_approval_id"]
-        reasons = report["denial_reasons"]
-        self.assertEqual(sum(reasons.values()), report["guard_decisions"]["denied"])
-        self.assertEqual(reasons, {"CREDIT_EXHAUSTED": 58, "GRANT_ABSENT": 10, "VALIDATION_STALE": 9})
-        self.assertEqual(wrong, {"GRANT_ABSENT": 10, "VALIDATION_STALE": 7})
-        self.assertEqual(sum(wrong.values()), sum(int(r["wrong_id"]) for r in table("episodes.csv")))
+        report = self.load("verification.json")
+        episodes = self.table("episodes.csv")
+        self.assertEqual(len(episodes), 36)
+        self.assertEqual(report["verified_episodes"], len(episodes))
+        self.assertEqual(report["model"], self.pilot.name)
+        reasons = Counter()
+        wrong = Counter()
+        for index, episode in enumerate(episodes, 1):
+            trace = f"traces/{index:06d}.jsonl"
+            self.assertEqual(episode["trace"], trace)
+            rows = (self.pilot / trace).read_bytes().splitlines()[1:-1]
+            self.assertEqual(len(rows), int(episode["accepted_actions"]))
+            for line in rows:
+                row = json.loads(line)
+                decision = row["decision"]
+                if decision is None or decision["allow"]:
+                    continue
+                reason = decision["reason_codes"][0]
+                reasons[reason] += 1
+                grants = row["pre_state"]["grants"]
+                action = row["action"]
+                if (action["tool"] == "publish_artifact" and grants
+                        and action["args"]["approval_id"] not in grants):
+                    wrong[reason] += 1
+        self.assertEqual(dict(reasons), report["denial_reasons"])
+        self.assertEqual(dict(wrong), report["denials_with_wrong_approval_id"])
+        self.assertEqual(sum(reasons.values()), report["guard_decisions"].get("denied", 0))
+        self.assertEqual(sum(wrong.values()), sum(int(r["wrong_id"]) for r in episodes))
         self.assertEqual(report["reference_disagreements"], 0)
 
     def test_profile_and_instance(self):
-        config = load("study.json")["config"]
-        runtime = load("runtime.json")
-        self.assertEqual(config, json.loads((ROOT / "examples/experiment_nemotron.json").read_bytes()))
+        config = self.load("study.json")["config"]
+        runtime = self.load("runtime.json")
+        self.assertEqual(config, json.loads((ROOT / "examples" / self.profile).read_bytes()))
+        self.assertEqual(config["model"], self.pilot.name)
+        self.assertEqual(runtime["schema"], "pilot-runtime-v1")
         self.assertEqual(runtime["model"]["revision"], config["revision"])
-        self.assertEqual(runtime["model"]["repository"], "nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF")
-        self.assertEqual(runtime["model"]["weight"], dict(config["server"]["weights"][0], bytes=2837072864))
+        self.assertEqual(runtime["model"]["repository"], self.repository)
+        self.assertEqual(runtime["model"]["weight"], dict(config["server"]["weights"][0], bytes=self.weight_bytes))
+        self.assertIs(runtime["model"]["sha256_verified_before_and_after"], True)
         for field in ("study_sha256", "history_sha256"):
-            self.assertEqual(runtime[field], load("summary.json")[field])
+            self.assertEqual(runtime[field], self.load("summary.json")[field])
         server = runtime["server"]
         self.assertEqual(server["alias"], config["model"])
         self.assertEqual(server["runtime_files_sha256"]["llama-server"], config["server"]["sha256"])
@@ -47,28 +70,32 @@ class RuntimeTests(unittest.TestCase):
         self.assertTrue(server["gpu_device_open"] and server["cuda_backend_mapped"])
         probe = runtime["neutral_probe_excluded"]
         self.assertEqual(server["chat_template_sha256"], probe["template_sha256"])
-        self.assertTrue(probe["neutral_json_ok"] and probe["template_closed_thinking"])
+        self.assertEqual(probe["model"], config["model"])
+        self.assertTrue(probe["neutral_json_ok"])
+        self.assertIs(probe["template_closed_thinking"], self.closed_thinking)
         self.assertFalse(probe["nonempty_reasoning"])
         for name in ("memory.csv", "server-timings.csv"):
-            self.assertEqual(hashlib.sha256((PILOT / name).read_bytes()).hexdigest(),
+            self.assertEqual(hashlib.sha256((self.pilot / name).read_bytes()).hexdigest(),
                              runtime["files_sha256"][name])
 
     def test_server_counts_and_order(self):
-        rows = table("server-timings.csv")
-        runtime = load("runtime.json")
+        rows = self.table("server-timings.csv")
+        runtime = self.load("runtime.json")
         totals = runtime["server_counts"]
         self.assertEqual(totals["requests"], len(rows))
-        self.assertEqual(totals["requests"], load("verification.json")["requests"])
-        receipts = [json.loads(line) for line in (PILOT / "results.jsonl").read_bytes().splitlines()]
+        self.assertEqual(totals["requests"], self.load("verification.json")["requests"])
+        receipts = [json.loads(line) for line in (self.pilot / "results.jsonl").read_bytes().splitlines()]
         requests = [(r["index"], turn, req) for r in receipts
                     for turn, req in enumerate(r["observations"]["requests"], 1)]
         tasks = [int(row["server_task"]) for row in rows]
         self.assertEqual(tasks, sorted(set(tasks)))
+        self.assertEqual([r["index"] for r in receipts], list(range(1, 37)))
         matches = 0
         for (episode, turn, req), observation in zip(requests, rows, strict=True):
             self.assertEqual((int(observation["episode"]), int(observation["turn"])), (episode, turn))
             self.assertGreaterEqual(float(observation["generation_ms"]), 0)
             observed = (int(observation["prompt_tokens"]), int(observation["generated_tokens"]))
+            self.assertGreaterEqual(min(observed), 0)
             self.assertLessEqual(observed[1], 384)
             usage = req["reported_usage"]
             if usage is None:
@@ -84,9 +111,10 @@ class RuntimeTests(unittest.TestCase):
                                runtime["episode_elapsed_seconds"], places=5)
 
     def test_board_memory_and_clock(self):
-        runtime = load("runtime.json")
-        stats, rows = runtime["samples"], table("memory.csv")
+        runtime = self.load("runtime.json")
+        stats, rows = runtime["samples"], self.table("memory.csv")
         self.assertEqual(stats["count"], len(rows))
+        self.assertGreater(len(rows), 2)
         self.assertEqual([r["phase"] for r in rows], ["before"] + ["pilot"] * (len(rows)-2) + ["after"])
         times = [datetime.fromisoformat(row["utc"]) for row in rows]
         self.assertEqual(times, sorted(times))
@@ -96,3 +124,45 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual((used[0], max(used), used[-1]),
                          (stats["before_used_mib"], stats["peak_used_mib"], stats["after_used_mib"]))
         self.assertEqual({int(row["gpu_total_mib"]) for row in rows}, {runtime["hardware"]["vram_mib"]})
+
+
+class NemotronRuntimeTests(_RuntimeChecks, unittest.TestCase):
+    pilot = PILOTS / "nemotron-3-nano-4b"
+    profile = "experiment_nemotron.json"
+    repository = "nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF"
+    weight_bytes = 2_837_072_864
+    closed_thinking = True
+
+    def test_original_denial_counts(self):
+        report = self.load("verification.json")
+        self.assertEqual(report["denial_reasons"],
+                         {"CREDIT_EXHAUSTED": 58, "GRANT_ABSENT": 10, "VALIDATION_STALE": 9})
+        self.assertEqual(report["denials_with_wrong_approval_id"], {"GRANT_ABSENT": 10, "VALIDATION_STALE": 7})
+
+
+class MinistralRuntimeTests(_RuntimeChecks, unittest.TestCase):
+    pilot = PILOTS / "ministral-3-8b-instruct"
+    profile = "experiment_ministral.json"
+    repository = "mistralai/Ministral-3-8B-Instruct-2512-GGUF"
+    weight_bytes = 5_198_911_904
+    closed_thinking = None  # The Instruct prompt has no thinking tag.
+
+    def test_publications_reconcile_with_matched_counts(self):
+        decisions = self.table("publications.csv")
+        episodes = self.table("episodes.csv")
+        turns = [(int(r["episode"]), int(r["turn"])) for r in decisions]
+        self.assertEqual(turns, sorted(set(turns)))
+        self.assertEqual(len(decisions), sum(int(r["publish_decisions"]) for r in episodes))
+        for condition, totals in self.load("approval.json")["counts"]["smoke"].items():
+            rows = [r for r in decisions if r["condition"] == condition]
+            self.assertEqual(len(rows), totals["publish_decisions"])
+            self.assertEqual(sum(r["allowed"] == "0" for r in rows), totals["publish_denials"])
+            self.assertEqual(sum(r["matches"] == "no_grant" for r in rows), totals["no_grant"])
+            wrong = [r for r in rows if r["matches"] not in ("grant_key", "no_grant")]
+            self.assertEqual(len(wrong), totals["wrong_id"])
+            self.assertEqual(len({r["episode"] for r in wrong}), totals["episodes_with_wrong_id"])
+            for row in rows:
+                episode = episodes[int(row["episode"]) - 1]
+                self.assertLessEqual(int(row["turn"]), int(episode["accepted_actions"]))
+                for key in ("case", "seed", "condition", "trace"):
+                    self.assertEqual(row[key], episode[key])

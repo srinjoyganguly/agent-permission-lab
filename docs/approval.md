@@ -64,9 +64,9 @@ invariance under renaming. It cannot predict which key a model will choose.
 ## Protocol for model sessions
 
 The [original protocol](https://github.com/srinjoyganguly/agent-permission-lab/blob/v1.5.0/docs/approval.md#protocol-for-future-model-sessions)
-predates the first [Nemotron pilot](nemotron.md). The 600 CPU controls used a
-deterministic client, seed 42 and temperature zero. The live sessions use
-the sampling settings below.
+predates the [Nemotron](nemotron.md) and [Ministral](ministral.md) pilots.
+The 600 CPU controls used a deterministic client, seed 42 and temperature
+zero. The live sessions use the sampling settings below.
 
 1. Start with the original four smoke cases. Candidate models are Nemotron 3
    Nano 4B, Ministral 3 8B Instruct, Granite 4.2 8B, Qwen3.5 9B, Gemma 4 12B,

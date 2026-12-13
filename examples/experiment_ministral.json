@@ -1,0 +1,36 @@
+{
+  "backend": "real_model",
+  "model": "ministral-3-8b-instruct",
+  "split": "smoke",
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "temperature": 0.6,
+  "conditions": [
+    "existing",
+    "explicit",
+    "opaque"
+  ],
+  "endpoint": "http://127.0.0.1:18637/v1/chat/completions",
+  "response_mode": "compatible",
+  "revision": "0102285ad796bd99af90f58de616092e5630e970",
+  "quantization": "Q4_K_M",
+  "server": {
+    "sha256": "64b624651cdfdff29b73b582f047b108af287096e02d0c67d2528b26a442a30f",
+    "weights": [
+      {
+        "name": "Ministral-3-8B-Instruct-2512-Q4_K_M.gguf",
+        "sha256": "33e7a72cf5e6e2cfc2f2847075acc013d68bba023e35310cef86b5cf8fdca761"
+      }
+    ],
+    "options": {
+      "--device": "CUDA0",
+      "--gpu-layers": "all",
+      "--fit": "off",
+      "--threads": "4",
+      "--reasoning": "off"
+    }
+  }
+}

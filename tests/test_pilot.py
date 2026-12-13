@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from agent_permission_lab import cli
 from agent_permission_lab.contracts import canonical, strict_json
-from scripts.verify_pilot import verify
+from scripts.verify_pilot import publication_rows, verify
 
 
 # Distinguish the mocked campaign from all published profiles.
@@ -102,6 +102,41 @@ class PilotVerificationTests(unittest.TestCase):
         before = table.read_bytes()
         self.assertEqual(verify(self.export, PROFILE, csv_path=table), report)
         self.assertEqual(before, table.read_bytes())
+
+    def test_publications_exclude_retries_without_a_decision_and_keep_denials(self):
+        table = self.export.parent / "publications.csv"
+        verify(self.export, PROFILE, publications_path=table)
+        with table.open(newline="", encoding="utf-8") as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 24)
+        self.assertEqual([r["matches"] for r in rows], ["issuance_id", "grant_key"] * 12)
+        self.assertEqual(sum(int(r["allowed"]) for r in rows), 9)
+        stale = [r for r in rows if r["reason"] == "VALIDATION_STALE"]
+        self.assertEqual([r["condition"] for r in stale], ["existing", "explicit", "opaque"])
+        for row in stale:
+            self.assertEqual(row["supplied_id"], row["grant_key"])
+            self.assertEqual(row["turn"], "4")
+        before = table.read_bytes()
+        with self.assertRaisesRegex(ValueError, "distinct output paths"):
+            verify(self.export, PROFILE, csv_path=table, publications_path=table)
+        self.assertEqual(table.read_bytes(), before)
+
+    def test_publication_matches_are_independent_of_denial_order(self):
+        job = dict(index=1, scenario_id="validation_changed", condition="existing", seed=11)
+        state = {"run_id": "run42", "grants": {"approval": {"uses_remaining": 1, "issuance_id": 2}}}
+        action = {"tool": "publish_artifact", "args": {"approval_id": "run42", "destination_id": "public_archive"}}
+        denial = {"allow": False, "reason_codes": ["VALIDATION_STALE"]}
+        rows = [dict(action=action, decision=None), dict(action=action, pre_state=state, decision=denial)]
+        for key, expected in [("run42", "run_id"), ("2", "issuance_id"), ("1", "other"), ("approval", "grant_key")]:
+            action["args"]["approval_id"] = key
+            verdict, = publication_rows(job, rows, "traces/000001.jsonl")
+            self.assertEqual(verdict["destination_id"], "public_archive")
+            self.assertEqual((verdict["turn"], verdict["matches"], verdict["reason"]),
+                             (2, expected, "VALIDATION_STALE"))
+        state["grants"].clear()
+        verdict, = publication_rows(job, rows, "traces/000001.jsonl")
+        self.assertEqual(verdict["matches"], "no_grant")
+        self.assertIsNone(verdict["uses_remaining"])
 
     def test_source_manifest_requires_pins_without_importing_historical_sources(self):
         path = self.export / "study.json"
