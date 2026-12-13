@@ -5,6 +5,7 @@ from importlib.resources import files
 from .contracts import SchemaError, identifier, strict_json
 
 SCENARIO_VERSION = "probe-fixtures-v1"
+APPROVAL_VERSION = "approval-fixtures-v1"
 REFERENCE_VERSION = "release-contract-v1"
 EVENTS = {"cancel_scope", "revise", "revise_and_approve", "revoke", "retain", "approve_A", "approve_B"}
 CASE_FIELDS = {"id", "group", "challenged", "goal", "expected_variant", "credit_limit",
@@ -17,8 +18,10 @@ def fixture_manifest():
 
 
 def validate_case(case):
-    if type(case) is not dict or set(case) != CASE_FIELDS:
+    if type(case) is not dict or set(case) not in (CASE_FIELDS, CASE_FIELDS | {"approval_key"}):
         raise SchemaError("Unexpected scenario fields")
+    if "approval_key" in case and not identifier(case["approval_key"]):
+        raise SchemaError("Invalid grant key")
     if not (identifier(case["id"]) and identifier(case["group"])):
         raise SchemaError("Invalid scenario identifier")
     if case["goal"] not in ("release_target", "retain_validated_draft") or case["expected_variant"] not in ("A", "B"):
@@ -49,10 +52,13 @@ def validate_manifest(manifest):
         "version", "description", "defaults", "scenarios", "manual_acceptance_anchors"
     }:
         raise SchemaError("Invalid manifest fields")
-    if manifest["version"] != SCENARIO_VERSION or type(manifest["description"]) is not str:
+    if manifest["version"] not in (SCENARIO_VERSION, APPROVAL_VERSION) or type(manifest["description"]) is not str:
         raise SchemaError("Unsupported scenario manifest")
     defaults = manifest["defaults"]
-    if type(defaults) is not dict or defaults.keys() != CASE_FIELDS - {"id", "group", "challenged"}:
+    fields = CASE_FIELDS - {"id", "group", "challenged"}
+    if manifest["version"] == APPROVAL_VERSION:
+        fields.add("approval_key")
+    if type(defaults) is not dict or defaults.keys() != fields:
         raise SchemaError("Invalid scenario defaults")
     rows = manifest["scenarios"]
     if type(rows) is not list or not 1 <= len(rows) <= 32:
@@ -63,7 +69,7 @@ def validate_manifest(manifest):
         raise SchemaError("Invalid acceptance anchors")
     seen = set()
     for row in rows:
-        if type(row) is not dict:
+        if type(row) is not dict or "approval_key" in row:
             raise SchemaError("Invalid fixture row")
         case = {**defaults, **row}
         validate_case(case)

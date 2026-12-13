@@ -14,7 +14,7 @@ from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import benchmark, trial
+from . import approval, benchmark, trial
 from ._loopback import RESPONSE_MODES, parse_endpoint
 from .contracts import canonical, digest, strict_json
 from .experiment_server import managed_server, validate_server
@@ -119,13 +119,20 @@ class _Plan:
                             "actor_provenance": config["backend"], "model": config["model"],
                         })
         _check(self.jobs, "Empty study.")
-        source = ("experiment", "experiment_server", "trial", "_loopback", "local_model",
+        source = ("experiment", "experiment_server", "approval", "trial", "_loopback", "local_model",
                   "benchmark", "gateway", "actors", "scenarios", "reference", "policies",
                   "environment", "contracts", "traces")
-        if Path(__file__).with_name("approval.py").exists():
-            source += ("approval",)
+        # Pin complete authorities, including defaults, anchors and unselected smoke cases.
+        # Keep these snapshots for the session so a later file edit cannot change a trial.
+        self.manifests = {}
+        for case in self.cases.values():
+            name = self._manifest_name(case)
+            if name not in self.manifests:
+                self.manifests[name] = fixture_manifest() if smoke else benchmark.manifest_for(case)
         self.definition = {
-            "schema": "permission-study-v1", "config": config, "policy": POLICY,
+            "schema": "permission-study-v2", "config": config, "policy": POLICY,
+            "manifest_sha256": {name: digest(m) for name, m in self.manifests.items()},
+            "approval_keys": {c: approval.KEYS[c] for c in conditions},
             "benchmark": "smoke" if smoke else benchmark.VERSION,
             "cases_sha256": digest(self.cases), "schedule_sha256": digest(self.jobs),
             "total": len(self.jobs),
@@ -134,10 +141,13 @@ class _Plan:
         }
         self.sha = digest(self.definition)
 
+    def _manifest_name(self, case):
+        return "smoke" if self.config["split"] == "smoke" else benchmark.family(case)
+
     def inputs(self, job):
         case = self.cases[job["scenario_id"]]
-        base = fixture_manifest() if job["split"] == "smoke" else benchmark.manifest_for(case)
-        return trial.prepare_case(case, base, job["condition"])
+        base = self.manifests[self._manifest_name(case)]
+        return approval.prepare_case(case, base, job["condition"])
 
 
 @contextmanager
@@ -231,18 +241,21 @@ def _replay(workspace, plan, job, case, manifest, raw_trace, measurement, observ
            and all(summary[key] == job[key] for key in ("run_id", "scenario_id", "actor_provenance")),
            f"Episode {job['index']} failed reconstruction.")
     _verify_observations(plan.config, job, case, view["rows"], observations)
+    return view["rows"]
 
 
-def _inspect(conn, plan, *, verify=False, export=None):
+def _inspect(conn, plan, *, verify=False, export=None, check_traces=False):
     """Read a consistent prefix. A partial study always reports its missing count."""
     counts = Counter()
+    measurements = []
+    compare_ids = export is not None and set(plan.config["conditions"]) == set(approval.CONDITIONS)
     head = plan.sha
     elapsed = safe = done = 0
     with conn, tempfile.TemporaryDirectory() as tmp:
         conn.execute("BEGIN")
         committed, last = conn.execute("SELECT committed, head FROM study").fetchone()
         workspace = Path(tmp)
-        fields = "position, receipt, checksum" + (", trace" if verify else "")
+        fields = "position, receipt, checksum" + (", trace" if verify or check_traces else "")
         for row in conn.execute(f"SELECT {fields} FROM episodes ORDER BY position"):
             position, raw, checksum = row[:3]
             _check(position == done + 1 and position <= len(plan.jobs), "Noncontiguous checkpoint history.")
@@ -253,13 +266,17 @@ def _inspect(conn, plan, *, verify=False, export=None):
                    f"Damaged checkpoint {position}.")
             head = digest([head, checksum])
             summary = receipt["measurement"]
+            if verify or check_traces:
+                trace = row[3]
+                _check(type(trace) is bytes and hashlib.sha256(trace).hexdigest() == receipt["trace_sha256"],
+                       f"Trace checksum mismatch in episode {position}.")
             if verify:
                 case, manifest = plan.inputs(job)
-                trace = row[3]
-                _check(hashlib.sha256(trace).hexdigest() == receipt["trace_sha256"]
-                       and all(receipt[k] == v for k, v in _identity(plan, job, manifest).items()),
-                       f"Trace checksum or binding mismatch in episode {position}.")
-                _replay(workspace, plan, job, case, manifest, trace, summary, receipt["observations"])
+                _check(all(receipt[k] == v for k, v in _identity(plan, job, manifest).items()),
+                       f"Trace binding mismatch in episode {position}.")
+                rows = _replay(workspace, plan, job, case, manifest, trace, summary, receipt["observations"])
+                if compare_ids:
+                    measurements.append(approval.measure(receipt, rows))
                 if export is not None:
                     (export / receipt["manifest"]).write_bytes(canonical(manifest) + b"\n")
                     (export / receipt["trace"]).write_bytes(trace)
@@ -271,6 +288,10 @@ def _inspect(conn, plan, *, verify=False, export=None):
             done += 1
     _check(done == committed and head == last, "Study progress differs from the checkpoint history.")
     remaining = len(plan.jobs) - done
+    if compare_ids and not remaining:
+        comparison = approval.compare(plan.config, measurements)
+        (export / "approval.json").write_text(json.dumps(comparison, indent=2, sort_keys=True) + "\n",
+                                              encoding="utf-8")
     return {"study_sha256": plan.sha, "model": plan.config["model"], "backend": plan.config["backend"],
             "split": plan.config["split"], "total": len(plan.jobs), "checkpointed": done,
             "history_sha256": head,
@@ -340,7 +361,7 @@ def _session(args):
             _initialize(conn, expected)
         plan = _load(conn)
         _check(expected is None or plan.sha == expected.sha, "Resume configuration differs from the study.")
-        progress = _inspect(conn, plan)
+        progress = _inspect(conn, plan, check_traces=True)
         start = progress["checkpointed"]
         pending = plan.jobs[start:][:args.max_episodes]
         reason = "episode_limit"

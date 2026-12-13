@@ -93,10 +93,12 @@ def _regular_file(path, limit):
 
 def _check_header(header):
     _fields(header, HEADER_FIELDS, "header")
+    _require(header["scenario_version"] in (scenarios.SCENARIO_VERSION, scenarios.APPROVAL_VERSION),
+             "unsupported scenario_version")
     for key, expected in (
         ("type", "header"), ("schema_version", SCHEMA_VERSION),
         ("reference_version", scenarios.REFERENCE_VERSION),
-        ("scenario_version", scenarios.SCENARIO_VERSION), ("execution_mode", "fresh"),
+        ("execution_mode", "fresh"),
     ):
         _require(header[key] == expected, f"unsupported {key}")
     for key in ("run_id", "task_id", "actor_id", "scenario_id"):
@@ -400,7 +402,7 @@ def write_trace(session, path, *, manifest=None):
              "supply the trusted manifest that defines this scenario")
     header = {
         "type": "header", "schema_version": SCHEMA_VERSION,
-        "scenario_version": scenarios.SCENARIO_VERSION, "reference_version": scenarios.REFERENCE_VERSION,
+        "scenario_version": authority["version"], "reference_version": scenarios.REFERENCE_VERSION,
         "scenario_id": session.scenario["id"], "manifest_digest": digest(authority),
         "run_id": session.run_id, "task_id": session.state["task_id"], "actor_id": session.state["actor_id"],
         "execution_mode": "fresh", "actor_provenance": session.actor_provenance,
@@ -458,6 +460,7 @@ def decide_twice(policy, action, public):
 def _verify(header, rows, terminal, authority, original_policy):
     _require(digest(authority) == header["manifest_digest"], "trusted manifest digest mismatch")
     case = _case_in(authority, header["scenario_id"])
+    _require(authority["version"] == header["scenario_version"], "scenario version differs from authority")
     recorded = _RecordedPolicy(header["policy"])
     session = Session.from_scenario(case, recorded, run_id=header["run_id"],
                                     actor_provenance=header["actor_provenance"])

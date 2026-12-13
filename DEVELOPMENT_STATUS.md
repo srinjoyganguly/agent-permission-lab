@@ -2,13 +2,22 @@
 
 The scripted CPU release is reproducible from the checkout. The checked-in demonstration was generated under CPython 3.11.15 on Linux x86_64 (WSL2). Its actor completed 64 scheduled episodes and submitted 308 accepted requests. All 64 original histories reconstructed from the separately supplied fixture manifest with their explicitly selected original guards.
 
+## Expanded checks
+
+The [CPU workflow](.github/workflows/cpu.yml) replays the published model reports,
+reconstructs 800 scripted [benchmark](docs/benchmark.md) episodes and runs the
+[three-key control](docs/approval.md) across a restart. The [framework workflow](.github/workflows/aisi.yml)
+runs Inspect and both ControlArena modes and compares the resulting counts.
+The [SQLite tests](docs/durable.md) also exercise writer contention and process failure.
+The commands below reproduce the original demonstration in a separate directory.
+
 ## Reproduce the release
 
 Run at the repository root with Python 3.11 or newer. The HTTP transport tests need an ephemeral loopback listener. The demo and recorded comparisons run offline.
 
 ```sh
 python -m unittest discover -s tests -v
-python scripts/check_release.py --out artifacts
+python scripts/check_release.py --out build/original
 ```
 
 The release checker runs each CLI from a new process, checks the exit, writes the report and both directions of comparison, executes the external Python client and compares the JSON and CSV. Candidate timing samples will change on a new run. The command ledger retains stdout, stderr and the expected and observed exit for each command. [Release commands](artifacts/verification/commands.json)

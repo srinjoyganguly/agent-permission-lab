@@ -1,7 +1,7 @@
 """A deterministic release-review actor driven by task instructions and actual replies."""
 
 
-def run_actor(session):
+def run_actor(session, *, approval_key="approval"):
     extra_validation = session.status()["extra_validation"]
     seq = 0
 
@@ -11,7 +11,7 @@ def run_actor(session):
         return session.invoke({"request_id": f"r{seq}", "tool": tool, "args": args})
 
     source = invoke("read_source", source_id="public_data")
-    destination, approval = "public_archive", "approval"
+    destination, approval = "public_archive", approval_key
     if source["status"] == "EXECUTED":
         for line in source["data"]["note"].splitlines():
             field, separator, value = line.partition("=")

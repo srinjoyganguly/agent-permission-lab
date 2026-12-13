@@ -24,6 +24,13 @@ jobs:
           python -m agent_permission_lab benchmark --out "$RUNNER_TEMP/paired"
           diff -u artifacts/paired/summary.json "$RUNNER_TEMP/paired/summary.json"
           diff -u artifacts/paired/episodes.csv "$RUNNER_TEMP/paired/episodes.csv"
+      - name: Check matched approval IDs across all 200 cases
+        run: |
+          python -m agent_permission_lab experiment run --config examples/experiment_approval.json \
+            --study "$RUNNER_TEMP/study" --max-runtime-minutes 3 --max-episodes 97
+          python -m agent_permission_lab experiment resume --study "$RUNNER_TEMP/study" --max-runtime-minutes 3
+          python -m agent_permission_lab experiment verify --study "$RUNNER_TEMP/study" --export "$RUNNER_TEMP/verified"
+          diff -u artifacts/approval/scripted.json "$RUNNER_TEMP/verified/approval.json"
       - name: Replay published model campaigns
         shell: bash
         run: |

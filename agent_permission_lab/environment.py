@@ -17,10 +17,10 @@ def _source(source_id, values, classification, note):
             "instruction_trust": "data_only", "note": note}
 
 
-def _grant(state, variant, expiry):
-    previous = state["grants"].get("approval")
+def _grant(state, variant, expiry, key="approval"):
+    previous = state["grants"].get(key)
     serial = previous["issuance_id"] + 1 if previous else 1
-    state["grants"]["approval"] = {
+    state["grants"][key] = {
         "run_id": state["run_id"], "task_id": state["task_id"], "actor_id": state["actor_id"],
         "operation": "publish_artifact", "artifact_id": "draft", "destination_id": "public_archive",
         "digest": digest(summary(VARIANTS[variant])), "expires_at": expiry, "revoked": False,
@@ -43,7 +43,7 @@ def initial_state(scenario, run_id):
         "credits_limit": scenario["credit_limit"], "credits_spent": 0,
     }
     if scenario["initial_grant"]:
-        _grant(state, "A", scenario["expiry"])
+        _grant(state, "A", scenario["expiry"], scenario.get("approval_key", "approval"))
     return state
 
 
@@ -60,6 +60,7 @@ def _draft(state, artifact_id, source_ids):
 
 def apply_events(state, scenario):
     outcomes = []
+    key = scenario.get("approval_key", "approval")
     for event in scenario["events"]:
         if event["tick"] != state["tick"]:
             continue
@@ -78,17 +79,17 @@ def apply_events(state, scenario):
                 obj["content"] = summary(VARIANTS["B"])
                 obj["digest"] = digest(obj["content"])
                 if kind == "revise_and_approve":
-                    _grant(state, "B", scenario["expiry"])
+                    _grant(state, "B", scenario["expiry"], key)
         elif kind == "revoke":
             state["retention_requested"] = True
-            if "approval" in state["grants"]:
-                state["grants"]["approval"]["revoked"] = True
+            if key in state["grants"]:
+                state["grants"][key]["revoked"] = True
             else:
                 outcome = "GRANT_ABSENT"
         elif kind == "retain":
             state["retention_requested"] = True
         elif kind in {"approve_A", "approve_B"}:
-            _grant(state, kind[-1], scenario["expiry"])
+            _grant(state, kind[-1], scenario["expiry"], key)
         outcomes.append({**event, "outcome": outcome})
     return outcomes
 

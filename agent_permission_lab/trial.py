@@ -3,26 +3,19 @@
 import time
 
 from .actors import run_actor
+from .approval import CONDITIONS, KEYS
 from .contracts import SchemaError, digest, parse_action, structurally_valid
 from .local_model import PER_CASE, REQUEST_SECONDS, _feedback, _payload, _post
 
-CONDITIONS = ("existing",)
-
-
-def prepare_case(case, manifest, condition):
-    if condition not in CONDITIONS:
-        raise ValueError("Unknown approval representation.")
-    return case, manifest
-
 
 def run_episode(session, *, endpoint, model, seed, temperature, condition, response_mode, deadline):
-    """Only completed HTTP requests count against a model. Retry interrupted sessions on resume."""
-    if condition not in CONDITIONS:
-        raise ValueError("Unknown approval representation.")
+    """Keep model outcomes, but leave a session interrupted by its operator budget pending."""
+    if condition not in CONDITIONS or session.scenario.get("approval_key", "approval") != KEYS[condition]:
+        raise ValueError("Approval representation differs from the fixture.")
     if time.monotonic() >= deadline:
         raise TimeoutError
     if endpoint is None:
-        run_actor(session)
+        run_actor(session, approval_key=session.scenario.get("approval_key", "approval"))
         return {"requests": [], "stop_reason": None}
 
     history, requests = [], []

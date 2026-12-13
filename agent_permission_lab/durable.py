@@ -40,7 +40,7 @@ def _invoke(session, action):
 def _revoke(session, issuance_id):
     """A host event can revoke only the specified live, unspent issuance."""
     state = session.state
-    grant = state["grants"].get("approval")
+    grant = state["grants"].get(session.scenario.get("approval_key", "approval"))
     if (state["terminal"] is not None or not grant or grant["revoked"]
             or grant["uses_remaining"] < 1 or type(issuance_id) is not int
             or grant["issuance_id"] != issuance_id):

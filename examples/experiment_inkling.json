@@ -9,7 +9,9 @@
   ],
   "temperature": 0.6,
   "conditions": [
-    "existing"
+    "existing",
+    "explicit",
+    "opaque"
   ],
   "endpoint": "http://127.0.0.1:18637/v1/chat/completions",
   "response_mode": "compatible",

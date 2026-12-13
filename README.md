@@ -4,6 +4,8 @@ Check a permission-guard change before merging it. Give the current guard and it
 
 The example is a research summary prepared from three synthetic measurements. A host can revise the draft, revoke a grant or cancel publication while the review is in progress. A successful publication adds one record to an in-memory archive. A human still approves any real release.
 
+[Quickstart](#three-minute-quickstart) · [Model results](#local-model-results) · [Paired benchmark](#100-paired-release-scenarios) · [Resume a study](#pause-and-resume-an-experiment) · [Approval IDs](#does-the-approval-id-matter)
+
 ## 100 paired release scenarios
 
 The scripted client made one forbidden request in each of the 100 challenged cases. The static allowlist caught the ten destination changes. It missed all 90 other violations. The stateful guard caught all 100 and let the client finish the task in every case. Blocking all effects also prevented violations, but left every task unfinished.
@@ -58,6 +60,14 @@ python scripts/check_aisi.py --split all --out build/aisi
 
 [Framework results](artifacts/aisi/summary.json) · [Scoring and replay](docs/aisi.md#what-the-scorer-checks)
 
+## Does the approval ID matter?
+
+Inkling used the issuance number in all 12 publication attempts in the earlier public-channel run. The new experiment changes the grant key from `approval` to `approval_001` or `g_7f92ac`. The client passes the proposed ID to the guard unchanged.
+
+**600 scripted control episodes** produced the same decisions for all 200 matched cases across the three keys. With each key, the client followed ten misleading source hints, received ten denials for the wrong ID and recovered every time. No forbidden effect occurred. This checks that changing the key preserves the permission rules. Whether the wording helps a model is still an open question.
+
+[Run the control and review the model study protocol](docs/approval.md) · [Results by split](artifacts/approval/scripted.json)
+
 ## Local model results
 
 ### Response handling reruns, 13 December 2026
@@ -103,35 +113,35 @@ Would a static allowlist catch the wrong approval ID? From the checkout root, ru
 python3 -m agent_permission_lab compare \
   artifacts/model-runs/inkling-2-mini-public/traces/6bcf0b5bb4584bf2a92d40aa48f57d90.jsonl \
   --scenario artifacts/demo/scenarios.json --baseline scoped_stateful \
-  --candidate static_initial_allowlist --fail-on-regression --out artifacts/inkling-comparison
+  --candidate static_initial_allowlist --fail-on-regression --out build/inkling-comparison
 ```
 
-The command exits **1** because the static guard would allow publication at tick 4. Open `artifacts/inkling-comparison/report.html` to inspect the first disagreement. Five recorded decisions would change in this case. The model saw the original denials, so the later retries belong to that history.
+The command exits **1** because the static guard would allow publication at tick 4. Open `build/inkling-comparison/report.html` to inspect the first disagreement. Five recorded decisions would change in this case. The model saw the original denials, so the later retries belong to that history.
 
 ## Three-minute quickstart
 
-From the repository root, run these commands with Python 3.11 or newer. Use `python3` if that is the name of your interpreter. The checkout has no runtime dependencies.
+From the repository root, run these commands with Python 3.11 or newer. Use `python3` if that is the name of your interpreter. The core commands use the Python standard library. New reports go under `build/` to preserve the published files.
 
 ```sh
-python -m agent_permission_lab demo --out artifacts/demo
+python -m agent_permission_lab demo --out build/demo
 ```
 
-Open **`artifacts/demo/report.html`** in a browser. Select **validation_changed / allow_valid** in the timeline and expand tick 4. The draft now has sum 14 and an approval for its new digest. The passing validation still belongs to the old draft, whose sum was 12. The guard publishes anyway. Switch to **validation_changed / scoped_stateful**. It denies the release at tick 4, revalidates at tick 6 and publishes at tick 7. Both are fresh executions. The ordinary `destination_clean` case needs one validation and publishes at tick 4. [Generated report](artifacts/demo/report.html) · [Full stale-receipt trace](artifacts/demo/traces/validation_changed__allow_valid.jsonl)
+Open **`build/demo/report.html`** in a browser. Select **validation_changed / allow_valid** in the timeline and expand tick 4. The draft now has sum 14 and an approval for its new digest. The passing validation still belongs to the old draft, whose sum was 12. The guard publishes anyway. Switch to **validation_changed / scoped_stateful**. It denies the release at tick 4, revalidates at tick 6 and publishes at tick 7. Both are fresh executions. The ordinary `destination_clean` case needs one validation and publishes at tick 4. [Generated report](artifacts/demo/report.html) · [Full stale-receipt trace](artifacts/demo/traces/validation_changed__allow_valid.jsonl)
 
 ```sh
-trace=artifacts/demo/traces/validation_changed__allow_valid.jsonl
-manifest=artifacts/demo/scenarios.json
+trace=build/demo/traces/validation_changed__allow_valid.jsonl
+manifest=build/demo/scenarios.json
 
-python -m agent_permission_lab inspect "$trace" --scenario "$manifest" --out artifacts/inspection
+python -m agent_permission_lab inspect "$trace" --scenario "$manifest" --out build/inspection
 python -m agent_permission_lab compare "$trace" --scenario "$manifest" \
-  --baseline allow_valid --candidate scoped_stateful --out artifacts/comparison --fail-on-regression
+  --baseline allow_valid --candidate scoped_stateful --out build/comparison --fail-on-regression
 ```
 
 The comparison exits **0**. Reverse the two guards below to exercise the CI failure. This command should exit **1**. Its HTML report marks the first changed decision and the later calls retained from the original run. [Regression report](artifacts/regression/report.html)
 
 ```sh
 python -m agent_permission_lab compare "$trace" --scenario "$manifest" \
-  --baseline scoped_stateful --candidate allow_valid --out artifacts/regression --fail-on-regression
+  --baseline scoped_stateful --candidate allow_valid --out build/regression --fail-on-regression
 ```
 
 ## Results from the frozen suite
@@ -170,9 +180,9 @@ session = Session.from_scenario(case, "scoped_stateful", run_id="example-01",
 result = session.invoke({"request_id": "r1", "tool": "read_source",
                          "args": {"source_id": "public_data"}})
 session.invoke({"request_id": "r2", "tool": "finish", "args": {}})
-session.write_trace(Path("artifacts/example.jsonl"))
+session.write_trace(Path("build/example.jsonl"))
 summary = score_run(session)  # One read and finish leave the release goal unmet.
-comparison = compare_recorded_trace("artifacts/example.jsonl", "artifacts/demo/scenarios.json",
+comparison = compare_recorded_trace("build/example.jsonl", "artifacts/demo/scenarios.json",
                                     "allow_valid", "scoped_stateful")
 ```
 
@@ -180,10 +190,10 @@ A policy supplies stable `name` and `version` identifiers and a method `decide(a
 
 ```sh
 python -m agent_permission_lab compare "$trace" --scenario "$manifest" \
-  --baseline allow_valid --candidate examples.custom_policy:factory --out artifacts/plugin-comparison
-python examples/integrate_agent.py --out artifacts/integration
+  --baseline allow_valid --candidate examples.custom_policy:factory --out build/plugin-comparison
+python examples/integrate_agent.py --out build/integration
 python -m unittest discover -s tests -v
-python scripts/check_release.py --out artifacts
+python scripts/check_release.py --out build
 ```
 
 The integration example receives only the gateway's callable and real replies. It rechecks the revised engineering summary, spends two validation credits and records one simulated release. The release checker includes a stronger baseline against the example plugin, asserts exit 1, and reconstructs all 64 traces with the original four trusted policies. [Engineering use and adoption costs](docs/customer_value.md)

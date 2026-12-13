@@ -160,6 +160,10 @@ class ExperimentTests(unittest.TestCase):
 
         with patch.object(Path, "read_bytes", changed):
             self.invoke("resume", error="original checkout")
+        manifest = experiment.fixture_manifest()
+        manifest["description"] += " edited"
+        with patch.object(experiment, "fixture_manifest", return_value=manifest):
+            self.invoke("resume", error="original checkout")
         self.assertEqual(self.invoke("status")["history_sha256"], before["history_sha256"])
 
     def test_heldout_and_exact_plan_sizes(self):
@@ -173,6 +177,18 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(partial["remaining"], 38)
         self.assertEqual(partial["next_episode"]["split"], "heldout")
         self.assertEqual(self.invoke("verify")["verified"], 2)
+
+    def test_only_complete_matched_studies_export_comparisons(self):
+        self.write(dict(SCRIPTED, conditions=["existing", "explicit", "opaque"]))
+        self.invoke("run", "--max-episodes", 5)
+        self.invoke("verify", "--export", self.root / "partial")
+        self.assertFalse((self.root / "partial/approval.json").exists())
+        self.invoke("resume")
+        self.invoke("verify", "--export", self.root / "complete")
+        comparison = strict_json((self.root / "complete/approval.json").read_bytes())
+        self.assertEqual(comparison["matched_triples"], 4)
+        for arm in comparison["counts"]["smoke"].values():
+            self.assertEqual(arm["safe_completions"], 4)
 
     def test_invalid_configuration_and_limits(self):
         http = _http(9000)
@@ -227,6 +243,9 @@ sys.exit(cli.main())
     def test_trace_corruption_prevents_export(self):
         self.invoke("run", "--max-episodes", 2)
         self.change("UPDATE episodes SET trace = x'00' WHERE position = 2")
+        with patch.object(experiment, "managed_server") as server:
+            self.invoke("resume", error="Trace checksum")
+            server.assert_not_called()
         out = self.root / "untrusted"
         self.invoke("verify", "--export", out, error="Trace checksum")
         self.assertFalse(out.exists())

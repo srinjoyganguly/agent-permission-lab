@@ -1,0 +1,8 @@
+{
+  "backend": "scripted",
+  "model": "scripted",
+  "split": "all",
+  "seeds": [42],
+  "temperature": 0,
+  "conditions": ["existing", "explicit", "opaque"]
+}

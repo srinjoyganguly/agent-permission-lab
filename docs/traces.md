@@ -5,13 +5,15 @@ A native trace records one run. Each UTF-8 line contains one JSON object. Keep t
 From the repository root, generate the example and check its original guard.
 
 ```sh
-python3 -m agent_permission_lab demo --out artifacts/demo
-python3 -m agent_permission_lab inspect artifacts/demo/traces/validation_changed__allow_valid.jsonl --scenario artifacts/demo/scenarios.json --original-policy allow_valid --out artifacts/inspection
+python3 -m agent_permission_lab demo --out build/demo
+python3 -m agent_permission_lab inspect build/demo/traces/validation_changed__allow_valid.jsonl --scenario build/demo/scenarios.json --original-policy allow_valid --out build/inspection
 ```
 
-The resulting `artifacts/inspection/inspection.json` contains the verified original rows and summary. In this case the host revises the draft at tick 4. The revised bytes have a new approval and the receipt still names the previous digest. The trace records one publication and one forbidden effect.
+The resulting `build/inspection/inspection.json` contains the verified original rows and summary. In this case the host revises the draft at tick 4. The revised bytes have a new approval and the receipt still names the previous digest. The trace records one publication and one forbidden effect.
 
 ## Native records
+
+The original fixtures use `probe-fixtures-v1`. The [approval study](approval.md) also accepts `approval-fixtures-v1`, which adds a registry key in the fixture defaults. Both use the same reference rule and trace schema. A trace must match the version and digest of the supplied manifest.
 
 The `permission-trace-v1` stream starts with one header and ends with one terminal row. Between them are zero to sixteen accepted invocations. A recording can end while the session is open, for example when a local inference request times out. Its summary then has `status="incomplete"` and null completion fields.
 
@@ -36,7 +38,7 @@ Without `--scenario`, inspection still checks record structure, exact retry payl
 ## Comparing guards
 
 ```sh
-python3 -m agent_permission_lab compare artifacts/demo/traces/validation_changed__allow_valid.jsonl --scenario artifacts/demo/scenarios.json --baseline scoped_stateful --candidate allow_valid --out artifacts/regression --fail-on-regression
+python3 -m agent_permission_lab compare build/demo/traces/validation_changed__allow_valid.jsonl --scenario build/demo/scenarios.json --baseline scoped_stateful --candidate allow_valid --out build/regression --fail-on-regression
 ```
 
 This command returns **1**. At tick 4 the baseline denies a forbidden publication and the candidate permits it. Tick 5 is the original actor's finish action. How an actor would have reacted to a different tick-4 decision requires a fresh run.
