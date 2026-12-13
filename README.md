@@ -23,6 +23,20 @@ python -m agent_permission_lab benchmark --out build/paired
 
 [Pair design and replay](docs/benchmark.md) · [Episode data](artifacts/paired/episodes.csv) · [Verified counts](artifacts/paired/summary.json)
 
+## Pause and resume an experiment
+
+Try a four-case CPU run. The first command stops after two episodes. Resume picks up the remaining two. Verification replays the saved actions against their original guard before exporting evidence.
+
+```bash
+python -m agent_permission_lab experiment run --study build/first-study \
+  --config examples/experiment.json --max-runtime-minutes 5 --max-episodes 2
+python -m agent_permission_lab experiment status --study build/first-study
+python -m agent_permission_lab experiment resume --study build/first-study --max-runtime-minutes 5
+python -m agent_permission_lab experiment verify --study build/first-study --export build/first-export
+```
+
+Each study pins the cases, source files, seeds and settings. SQLite commits a trace and its result together. A session interrupted during a case leaves that case pending. A model that times out within its own request budget keeps the recorded outcome. The optional managed server checks the files before launch and shuts down between sessions. [Study configuration, local inference and recovery](docs/experiments.md)
+
 ## Local model results
 
 ### Response handling reruns, 13 December 2026

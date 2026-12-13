@@ -85,7 +85,7 @@ def _payload(model, status, history):
                          {"role": "user", "content": json.dumps(context, separators=(",", ":"))}]}
 
 
-def _post(endpoint, payload, deadline, *, response_mode="strict"):
+def _post(endpoint, payload, deadline, *, response_mode="strict", llama_metrics=False):
     """Start once, wait up to the absolute deadline, then kill and reap the worker."""
     started = time.monotonic()
     record = {"allowed_seconds": max(0.0, deadline - started), "cleanup_seconds": 0.0,
@@ -99,7 +99,7 @@ def _post(endpoint, payload, deadline, *, response_mode="strict"):
         worker = subprocess.Popen([sys.executable, "-I", str(Path(__file__).with_name("_loopback.py"))],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         message = json.dumps({"endpoint": endpoint, "payload": payload, "deadline": deadline,
-                              "response_mode": response_mode}).encode()
+                              "response_mode": response_mode, "llama_metrics": llama_metrics}).encode()
         raw, _ = worker.communicate(message, timeout=max(0.0, deadline - time.monotonic()))
         if time.monotonic() >= deadline:
             raise TimeoutError

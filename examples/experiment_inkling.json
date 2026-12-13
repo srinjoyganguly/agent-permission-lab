@@ -1,0 +1,39 @@
+{
+  "backend": "real_model",
+  "model": "inkling-2-mini",
+  "split": "smoke",
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "temperature": 0.6,
+  "conditions": [
+    "existing"
+  ],
+  "endpoint": "http://127.0.0.1:18637/v1/chat/completions",
+  "response_mode": "compatible",
+  "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "quantization": "IQ3_S",
+  "server": {
+    "sha256": "64b624651cdfdff29b73b582f047b108af287096e02d0c67d2528b26a442a30f",
+    "weights": [
+      {
+        "name": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+        "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
+      }
+    ],
+    "options": {
+      "--device": "CUDA0",
+      "--gpu-layers": "all",
+      "--fit": "off",
+      "--threads": "4",
+      "--reasoning": "off",
+      "--reasoning-effort": "none"
+    },
+    "template": {
+      "name": "public.jinja",
+      "sha256": "1e231fb56c3f941e0e99c87048b8e5b3582ca7c5ac3eabdd83578a78b4238544"
+    }
+  }
+}

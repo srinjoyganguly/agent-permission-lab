@@ -7,6 +7,7 @@ from pathlib import Path
 from ._loopback import RESPONSE_MODES
 from .compare import compare_recorded_trace
 from .contracts import PolicyError
+from . import experiment
 from .reports import run_demo, write_comparison, write_inspection
 from .traces import inspect_trace
 
@@ -14,6 +15,7 @@ from .traces import inspect_trace
 def parser():
     root = argparse.ArgumentParser(prog="agent_permission_lab", description=__doc__)
     commands = root.add_subparsers(dest="command", required=True)
+    experiment.add_parser(commands)
     benchmark = commands.add_parser("benchmark", help="Run and reconstruct 100 pairs under four guards")
     benchmark.add_argument("--out", type=Path, required=True)
     demo = commands.add_parser("demo", help="Run all 16 cases under all four guards")
@@ -48,6 +50,8 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command == "experiment":
+            return experiment.execute(args)
         if args.command == "benchmark":
             from .benchmark import run_benchmark
             data = run_benchmark(args.out)

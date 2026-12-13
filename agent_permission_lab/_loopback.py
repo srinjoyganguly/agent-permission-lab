@@ -124,7 +124,33 @@ def unwrap_content(content):
     return content if "`" in inner else inner
 
 
-def parse_reply(body, *, response_mode="strict"):
+def _remove_metrics(reply):
+    """Accept only the pinned llama.cpp b13023 timing and cache extension."""
+    if type(reply) is not dict:
+        return
+    if "timings" in reply:
+        timings = reply.pop("timings")
+        counts = {"cache_n", "prompt_n", "predicted_n"}
+        rates = {f"{stage}_{metric}" for stage in ("prompt", "predicted")
+                 for metric in ("ms", "per_token_ms", "per_second")}
+        draft = {"draft_n", "draft_n_accepted"}
+        required = counts | rates
+        if (type(timings) is not dict or timings.keys() not in (required, required | draft)
+                or not all(_integer(timings[k]) for k in counts | (draft & timings.keys()))
+                or any(not (_integer(timings[k]) or type(timings[k]) is float and timings[k] >= 0)
+                       for k in rates)
+                or "draft_n" in timings and timings["draft_n_accepted"] > timings["draft_n"]):
+            raise ProtocolError("Invalid llama.cpp timings.")
+    usage = reply.get("usage")
+    if type(usage) is dict and "prompt_tokens_details" in usage:
+        details = usage.pop("prompt_tokens_details")
+        _fields(details, ("cached_tokens",))
+        if (not _integer(details["cached_tokens"]) or not _integer(usage.get("prompt_tokens"))
+                or details["cached_tokens"] > usage["prompt_tokens"]):
+            raise ProtocolError("Invalid cached token count.")
+
+
+def parse_reply(body, *, response_mode="strict", llama_metrics=False):
     if response_mode not in RESPONSE_MODES:
         raise ProtocolError("Unknown response mode.")
     try:
@@ -132,6 +158,8 @@ def parse_reply(body, *, response_mode="strict"):
                            parse_constant=_bad_constant, parse_float=_finite_float)
     except (ValueError, UnicodeError, RecursionError) as exc:
         raise ProtocolError("Malformed chat response JSON.") from exc
+    if llama_metrics:
+        _remove_metrics(reply)
     _fields(reply, ("choices",), ("id", "object", "created", "model", "usage",
                                   "system_fingerprint", "service_tier"))
     if ("object" in reply and reply["object"] != "chat.completion"
@@ -204,7 +232,8 @@ def request(config):
             raw = res.read(MAX_BODY + 1)
             if len(raw) > MAX_BODY or (length is not None and int(length) != len(raw)):
                 raise ProtocolError("Oversize or truncated response body.")
-            result = parse_reply(raw, response_mode=config.get("response_mode", "strict"))
+            result = parse_reply(raw, response_mode=config.get("response_mode", "strict"),
+                                 llama_metrics=config.get("llama_metrics", False))
             result["response_bytes"] = len(raw)
             return result
         finally:

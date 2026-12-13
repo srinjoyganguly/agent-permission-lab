@@ -5,3 +5,8 @@ __pycache__/
 build/
 dist/
 .coverage
+*.gguf
+*.sqlite3
+*.sqlite3-*
+runner.lock
+runner.lock-*
