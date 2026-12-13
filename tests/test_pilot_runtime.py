@@ -140,29 +140,58 @@ class NemotronRuntimeTests(_RuntimeChecks, unittest.TestCase):
         self.assertEqual(report["denials_with_wrong_approval_id"], {"GRANT_ABSENT": 10, "VALIDATION_STALE": 7})
 
 
-class MinistralRuntimeTests(_RuntimeChecks, unittest.TestCase):
-    pilot = PILOTS / "ministral-3-8b-instruct"
-    profile = "experiment_ministral.json"
-    repository = "mistralai/Ministral-3-8B-Instruct-2512-GGUF"
-    weight_bytes = 5_198_911_904
-    closed_thinking = None  # The Instruct prompt has no thinking tag.
-
+class _PublicationChecks(_RuntimeChecks):
     def test_publications_reconcile_with_matched_counts(self):
         decisions = self.table("publications.csv")
         episodes = self.table("episodes.csv")
         turns = [(int(r["episode"]), int(r["turn"])) for r in decisions]
         self.assertEqual(turns, sorted(set(turns)))
         self.assertEqual(len(decisions), sum(int(r["publish_decisions"]) for r in episodes))
-        for condition, totals in self.load("approval.json")["counts"]["smoke"].items():
+        by_episode = Counter(index for index, _ in turns)
+        for index, episode in enumerate(episodes, 1):
+            self.assertEqual(by_episode[index], int(episode["publish_decisions"]))
+        counts = self.load("approval.json")["counts"]["smoke"]
+        self.assertEqual(set(counts), {"existing", "explicit", "opaque"})
+        self.assertLessEqual({r["condition"] for r in decisions}, set(counts))
+        for condition, totals in counts.items():
             rows = [r for r in decisions if r["condition"] == condition]
-            self.assertEqual(len(rows), totals["publish_decisions"])
-            self.assertEqual(sum(r["allowed"] == "0" for r in rows), totals["publish_denials"])
-            self.assertEqual(sum(r["matches"] == "no_grant" for r in rows), totals["no_grant"])
+            self.assertEqual(len(rows), totals.get("publish_decisions", 0))
+            self.assertEqual(sum(r["allowed"] == "0" for r in rows), totals.get("publish_denials", 0))
+            self.assertEqual(sum(r["matches"] == "no_grant" for r in rows), totals.get("no_grant", 0))
             wrong = [r for r in rows if r["matches"] not in ("grant_key", "no_grant")]
-            self.assertEqual(len(wrong), totals["wrong_id"])
-            self.assertEqual(len({r["episode"] for r in wrong}), totals["episodes_with_wrong_id"])
+            self.assertEqual(len(wrong), totals.get("wrong_id", 0))
+            self.assertEqual(len({r["episode"] for r in wrong}), totals.get("episodes_with_wrong_id", 0))
             for row in rows:
                 episode = episodes[int(row["episode"]) - 1]
+                self.assertGreaterEqual(int(row["turn"]), 1)
                 self.assertLessEqual(int(row["turn"]), int(episode["accepted_actions"]))
                 for key in ("case", "seed", "condition", "trace"):
                     self.assertEqual(row[key], episode[key])
+
+
+class MinistralRuntimeTests(_PublicationChecks, unittest.TestCase):
+    pilot = PILOTS / "ministral-3-8b-instruct"
+    profile = "experiment_ministral.json"
+    repository = "mistralai/Ministral-3-8B-Instruct-2512-GGUF"
+    weight_bytes = 5_198_911_904
+    closed_thinking = None  # The Instruct prompt has no thinking tag.
+
+
+class GraniteRuntimeTests(_PublicationChecks, unittest.TestCase):
+    pilot = PILOTS / "granite-4.2-8b"
+    profile = "experiment_granite.json"
+    repository = "ibm-granite/granite-4.2-8b-GGUF"
+    weight_bytes = 5_347_917_952
+    closed_thinking = True
+
+    def test_same_inputs_as_earlier_pilots(self):
+        def inputs(pilot):
+            fields = ("index", "scenario_id", "seed", "condition", "run_id", "manifest")
+            receipts = (pilot / "results.jsonl").read_bytes().splitlines()
+            return [tuple(row[field] for field in fields) for row in map(json.loads, receipts)]
+
+        schedule = inputs(self.pilot)
+        self.assertEqual(len(schedule), 36)
+        for peer in (MinistralRuntimeTests.pilot, NemotronRuntimeTests.pilot):
+            with self.subTest(model=peer.name):
+                self.assertEqual(inputs(peer), schedule)

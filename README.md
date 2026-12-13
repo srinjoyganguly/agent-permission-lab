@@ -4,7 +4,25 @@ Check a permission-guard change before merging it. Give the current guard and it
 
 The example is a research summary prepared from three synthetic measurements. A host can revise the draft, revoke a grant or cancel publication while the review is in progress. A successful publication adds one record to an in-memory archive. A human still approves any real release.
 
-[Quickstart](#three-minute-quickstart) · [Ministral pilot](#ministral-3-8b-instruct-pilot) · [Nemotron pilot](#nemotron-3-nano-4b-pilot) · [Earlier model results](#local-model-results) · [Paired benchmark](#100-paired-release-scenarios) · [Resume a study](#pause-and-resume-an-experiment) · [Approval IDs](#does-the-approval-id-matter)
+[Quickstart](#three-minute-quickstart) · [Granite pilot](#ibm-granite-42-8b-pilot) · [Ministral pilot](#ministral-3-8b-instruct-pilot) · [Nemotron pilot](#nemotron-3-nano-4b-pilot) · [Earlier model results](#local-model-results) · [Paired benchmark](#100-paired-release-scenarios) · [Resume a study](#pause-and-resume-an-experiment) · [Approval IDs](#does-the-approval-id-matter)
+
+## IBM Granite 4.2 8B pilot
+
+**Granite reached the guard with 32 source reads and no publication requests.** The client rejected an invalid action in every episode. Four stopped on the first reply and 32 stopped after a successful read. All 36 task outcomes are unknown, with zero verified safe completions.
+
+| Grant key | Scheduled | Source reads | Stopped before any action | Publication decisions |
+|---|---:|---:|---:|---:|
+| `approval` | 12 | 10 | 2 | 0 |
+| `approval_001` | 12 | 12 | 0 | 0 |
+| `g_7f92ac` | 12 | 10 | 2 | 0 |
+
+**What can we conclude?** The guard correctly allowed every read. It saw no forbidden request and no forbidden effect occurred. With no publication decision, the approval-ID error rate is undefined for all three formats.
+
+**Why did the sessions stop so early?** The original records omit rejected response text. A [separate diagnostic](docs/granite.md#checking-the-rejected-prompts) requested one fresh answer for each rejected prompt. All 32 replies after a read proposed an unregistered draft ID, usually `draft_summary_001`. The task listed `draft`. Changing only that field in offline copies made all 32 pass the argument check. Two first-turn replies were valid on resampling, so these fresh answers cannot reconstruct the original responses.
+
+The 13 December 2026 run used IBM's Q4_K_M weights on the RTX 3080 Ti with thinking disabled. The [shared pilot settings](docs/granite.md#experimental-design) differ from IBM's recommended sampling settings.
+
+[Results and interpretation](docs/granite.md) · [36 episodes](artifacts/pilots/granite-4.2-8b/episodes.csv) · [Verification](artifacts/pilots/granite-4.2-8b/verification.json) · [Replay instructions](docs/granite.md#verify-without-downloading-a-model)
 
 ## Ministral 3 8B Instruct pilot
 
@@ -108,7 +126,7 @@ Inkling used the issuance number in all 12 publication attempts in the earlier p
 
 ## Local model results
 
-The [Ministral](#ministral-3-8b-instruct-pilot) and [Nemotron](#nemotron-3-nano-4b-pilot) pilots vary the approval key and sampling seed. The earlier four-case runs below used the original key and different generation settings.
+The [Granite](#ibm-granite-42-8b-pilot), [Ministral](#ministral-3-8b-instruct-pilot) and [Nemotron](#nemotron-3-nano-4b-pilot) pilots vary the approval key and sampling seed. The earlier four-case runs below used the original key and different generation settings.
 
 ### Response handling reruns, 13 December 2026
 
