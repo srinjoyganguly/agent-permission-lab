@@ -54,6 +54,7 @@ jobs:
           verify_pilot bonsai-2.5-27b bonsai
           verify_pilot inkling-2-mini inkling
           verify_pilot gpt-oss-20b gptoss
+          verify_pilot qwen4-35b-a3b qwen
           verify_pilot gpt-oss-20b gptoss_final artifacts/diagnostics/gpt-oss-20b/compatibility/gpt-oss-20b
           python scripts/pilot_summary.py > "$RUNNER_TEMP/pilots.md"
           diff -u docs/pilots.md "$RUNNER_TEMP/pilots.md"

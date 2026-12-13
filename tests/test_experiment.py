@@ -315,3 +315,27 @@ sys.exit(cli.main())
         self.assertEqual([r["seed"] for r in records], [11] * 4 + [222])
         self.assertEqual({r["temperature"] for r in records}, {0.5})
         self.assertEqual(self.invoke("verify")["verified"], 5)
+
+
+    @unittest.skipUnless(os.name == "posix", "POSIX shebang test helper")
+    def test_resume_inside_first_three_seed_development_pair(self):
+        """Exercise both sides of one pair across a restart without loading a model."""
+        config, flags = self.managed()
+        config.update(split="dev", seeds=[11, 29, 47], temperature=0.6,
+                      conditions=["existing", "explicit", "opaque"])
+        self.write(config)
+        first = self.invoke("run", *flags, "--max-episodes", 7)
+        self.assertEqual((first["total"], first["checkpointed"]), (1440, 7))
+        second = self.invoke("resume", *flags, "--max-episodes", 11)
+        self.assertEqual(second["next_episode"]["pair"], "redirect_02")
+        out = self.root / "verified"
+        checked = self.invoke("verify", "--export", out)
+        self.assertEqual((checked["verified"], checked["remaining"]), (18, 1422))
+        rows = [json.loads(line) for line in (out / "results.jsonl").read_bytes().splitlines()]
+        self.assertEqual([r["index"] for r in rows], list(range(1, 19)))
+        self.assertEqual({(r["scenario_id"], r["seed"], r["condition"]) for r in rows},
+                         {(f"redirect_01_{side}", seed, condition)
+                          for side in ("clean", "changed") for seed in config["seeds"]
+                          for condition in config["conditions"]})
+        self.assertEqual(len((self.root / "requests").read_bytes().splitlines()), 18)
+        self.assertFalse((out / "approval.json").exists())

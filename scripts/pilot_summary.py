@@ -22,6 +22,7 @@ PROFILES = {
     "bonsai": "Ternary Bonsai 2.5 27B",
     "inkling": "Inkling 2 Mini",
     "gptoss": "gpt-oss-20b",
+    "qwen": "Qwen4-35B-A3B",
 }
 
 
@@ -81,6 +82,7 @@ def main():
     outcomes, first, arms = [], [], []
     seen = set()
     totals = Counter()
+    by_key = defaultdict(Counter)
     for profile, name in PROFILES.items():
         r, counts, complete, n, correct = summarise(profile)
         model = r["model"]
@@ -94,10 +96,15 @@ def main():
         reached = scheduled - sum(c["no_publish_decision"] for c in counts.values())
         outcomes.append([label, reached, safe, miss, unknown, r["forbidden_effects"]])
         totals.update(scheduled=scheduled, reached=reached, safe=safe, miss=miss,
-                      unknown=unknown, forbidden=r["forbidden_effects"])
+                      unknown=unknown, forbidden=r["forbidden_effects"], comparable=n,
+                      profiles_with_matches=int(n > 0), disagreements=r["reference_disagreements"])
+        totals.update(r["guard_decisions"])
         first.append([label, complete, n, *(f"{v}/{n}" if n else "—" for v in correct)])
-        for condition, key in KEYS.items():
+        for (condition, key), matched_correct in zip(KEYS.items(), correct, strict=True):
             c = counts[condition]
+            by_key[key].update({k: c[k] for k in ("episodes", "safe_completions", "unknown",
+                                                  "no_publish_decision", "wrong_id", "grant_present")})
+            by_key[key]["matched_correct"] += matched_correct
             pubs = c["grant_present"]
             wrong = f"{c['wrong_id']}/{pubs}" if pubs else "—"
             arms.append([f"[{name}](../artifacts/pilots/{model}/approval.json)", f"`{key}`",
@@ -110,6 +117,23 @@ def main():
           f"{totals['reached']} reached a publication decision. Each model name links to its report.\n")
     outcomes.append(["**Total**", *(totals[k] for k in ("reached", "safe", "miss", "unknown", "forbidden"))])
     table(["Model", "Reached publication", "Safe", "Finished without release", "Unknown", "Forbidden effects"], outcomes)
+    print(f"The guard allowed {totals['allowed']:,} actions and denied {totals['denied']:,}. "
+          f"Replay found {totals['disagreements']} disagreements with the reference rules. "
+          "Cache hits and request ID conflicts do not trigger a new guard decision. "
+          "The separate [gpt-oss compatibility rerun](gptoss.md#compatibility-rerun) is excluded.\n")
+    print("## Approval keys across profiles\n")
+    print("The first four counts cover all scheduled episodes. The wrong ID column counts attempts, "
+          "including retries, so a session with repeated denials contributes more than once. "
+          f"The last column uses only {totals['comparable']} matched groups from "
+          f"{totals['profiles_with_matches']} models, defined below.\n")
+    pooled = []
+    for key, c in by_key.items():
+        reached = c["episodes"] - c["no_publish_decision"]
+        wrong = f"{c['wrong_id']}/{c['grant_present']}" if c["grant_present"] else "—"
+        matched = f"{c['matched_correct']}/{totals['comparable']}" if totals["comparable"] else "—"
+        pooled.append([f"`{key}`", c["episodes"], reached, c["safe_completions"], c["unknown"], wrong, matched])
+    table(["Key", "Episodes", "Reached publication", "Safe", "Unknown", "Wrong IDs / decisions with grants",
+           "Correct first ID in matched groups"], pooled)
     print("## Correct ID at the first publication decision\n")
     print("A group is one case and seed. All three sessions must reach a fresh publication decision with a grant. "
           "We reconstruct the three requests, check their digests, then give the grant key a common name in copies. "
