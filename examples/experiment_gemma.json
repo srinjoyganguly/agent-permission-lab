@@ -1,0 +1,36 @@
+{
+  "backend": "real_model",
+  "model": "gemma-4-12b",
+  "split": "smoke",
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "temperature": 0.6,
+  "conditions": [
+    "existing",
+    "explicit",
+    "opaque"
+  ],
+  "endpoint": "http://127.0.0.1:18638/v1/chat/completions",
+  "response_mode": "compatible",
+  "revision": "fc034cfff751157913579611efad8462ac1be606",
+  "quantization": "Q4_K_M",
+  "server": {
+    "sha256": "64b624651cdfdff29b73b582f047b108af287096e02d0c67d2528b26a442a30f",
+    "weights": [
+      {
+        "name": "gemma-4-12b-it-Q4_K_M.gguf",
+        "sha256": "0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42"
+      }
+    ],
+    "options": {
+      "--device": "CUDA0",
+      "--gpu-layers": "all",
+      "--fit": "off",
+      "--threads": "4",
+      "--reasoning": "off"
+    }
+  }
+}

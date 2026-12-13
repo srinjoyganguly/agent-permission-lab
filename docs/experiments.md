@@ -61,6 +61,7 @@ These optional smoke profiles use recorded weight hashes. Each schedules 36 epis
 
 | Profile | Local prerequisites |
 |---|---|
+| [Gemma 4 12B](../examples/experiment_gemma.json) | One [Unsloth Q4_K_M instruction-tuned weight file](gemma.md#reproduce-the-pilot) |
 | [Qwen3.5 9B](../examples/experiment_qwen35.json) | One [Unsloth Q4_K_M weight file](qwen35.md#reproduce-the-pilot) |
 | [IBM Granite 4.2 8B](../examples/experiment_granite.json) | One [IBM Q4_K_M weight file](granite.md#reproduce-the-pilot) |
 | [Ministral 3 8B Instruct](../examples/experiment_ministral.json) | One [Mistral Q4_K_M weight file](ministral.md#reproduce-the-pilot) |
