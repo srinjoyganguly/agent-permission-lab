@@ -207,3 +207,30 @@ python3 scripts/verify_model_campaign.py --model qwen4-35b-a3b \
   --run-dir artifacts/model-runs/qwen4-35b-a3b \
   --receipts artifacts/verification/qwen4-35b-a3b/receipts.jsonl.gz
 ```
+
+### Repeat the Qwen response experiment
+
+Use the original Qwen server settings and the loopback adapter above. Select the compatible parser in the client and use a new output directory.
+
+```sh
+python3 -m agent_permission_lab local-model \
+  --endpoint http://127.0.0.1:18638/v1/chat/completions \
+  --model qwen4-35b-a3b --continue-on-case-error --response-mode compatible \
+  --out "$(mktemp -d)/campaign"
+```
+
+To check the published rerun offline, use the command below. The verifier selects the parser recorded in the campaign, rebuilds each request from the fixture and prior results, and checks each dispatched action against the native trace. A receipt can show a bare action or a single fenced action verbatim. For a dispatched action with introductory prose, it records the extracted action and the byte count and digest of the full answer. Verifying the extraction itself requires the original response.
+
+```sh
+python3 scripts/verify_model_campaign.py --model qwen4-35b-a3b \
+  --run-dir artifacts/model-runs/qwen4-35b-a3b-compatible \
+  --receipts artifacts/verification/qwen4-35b-a3b-compatible/receipts.jsonl.gz
+```
+
+For the separate JSON generation experiment, append `--json-schema '{"type":"object"}'` to the same Qwen server command and restart it. This constrains the outer JSON syntax. The model chooses the fields, tool, arguments and IDs. Keep the compatible client and use new output and audit paths. To replay the recorded run instead, use the following command.
+
+```sh
+python3 scripts/verify_model_campaign.py --model qwen4-35b-a3b \
+  --run-dir artifacts/model-runs/qwen4-35b-a3b-object \
+  --receipts artifacts/verification/qwen4-35b-a3b-object/receipts.jsonl.gz
+```

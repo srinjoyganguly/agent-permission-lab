@@ -43,3 +43,5 @@ jobs:
           verify_record qwen4-35b-a3b qwen4-35b-a3b receipts
           verify_record inkling-2-mini-compatible inkling-2-mini receipts
           verify_record inkling-2-mini-public inkling-2-mini receipts
+          verify_record qwen4-35b-a3b-compatible qwen4-35b-a3b receipts
+          verify_record qwen4-35b-a3b-object qwen4-35b-a3b receipts
